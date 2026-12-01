@@ -20,7 +20,7 @@ Compiler AL menyediakan empat penganalisis kode statis bawaan: CodeCop (kebijaka
 
 Pengembang mengontrol tingkat keparahan (severity) setiap peringatan penganalisis melalui file ruleset berbasis JSON. Aturan yang tidak relevan dapat diturunkan levelnya (menjadi Warning, Info, atau Hidden), sementara aturan krusial dapat dinaikkan menjadi Error untuk menghentikan kompilasi pipeline.
 
-> ⚠️ Verifikasi: Penganalisis AppSourceCop membutuhkan konfigurasi baseline package pada pengaturan ekstensi VS Code atau parameter compiler agar mampu mendeteksi breaking changes terhadap versi terdahulu.
+Terkonfirmasi di dokumentasi Microsoft Learn: `AppSourceCop` membaca konfigurasi dari file `AppSourceCop.json` di akar proyek (properti `name`, `publisher`, `version`, serta `baselinePackageCachePath` untuk lokasi file `.app` baseline dan dependensinya; jika `baselinePackageCachePath` tidak diisi, analyzer mencari di `al.packageCachePath`).
 
 ## Langkah di BC
 

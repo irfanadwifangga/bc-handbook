@@ -1,12 +1,12 @@
 ---
 title: Cheatsheets
 bc_version_verified: "29.x"
-last_verified: "2026-11-19"
+last_verified: "2026-12-01"
 sidebar:
   order: 0
 ---
 
-Dua puluh dua cheatsheet tersedia: tujuh ringkasan harian, API/OData, AL (dasar & lanjutan), RapidStart, Gap-Fit, Process Mapping, serta 6 cheatsheet spesifik AL Developer (#17–#22). Gunakan contoh hanya di sandbox CRONUS; dokumentasi diperiksa pada 19 November 2026, tanpa menjalankan transaksi di sandbox.
+Dua puluh cheatsheet tersedia (#01–#10, #12, dan #14–#22): delapan ringkasan harian (termasuk nomor objek penting), API/OData, AL (dasar & lanjutan), Release & Upgrade, RapidStart, Gap-Fit, Process Mapping, serta 6 cheatsheet spesifik AL Developer (#17–#22). Padanan butir #11 (Glosarium ID ↔ EN) tersedia di halaman [Glosarium](/glosarium/), sedangkan butir #13 (AI/Agent Safety Checklist) bersifat opsional dan belum dibuat. Gunakan contoh hanya di sandbox CRONUS; verifikasi sandbox tetap diperlukan untuk kode AL, signature event, dan nomor objek lokal.
 
 ## Navigasi & shortcut
 
@@ -35,6 +35,10 @@ Dua puluh dua cheatsheet tersedia: tujuh ringkasan harian, API/OData, AL (dasar 
 ## Pre-posting checklist
 
 [Buka cheatsheet](./07-pre-posting-checklist/).
+
+## Nomor objek penting
+
+[Buka cheatsheet](./08-nomor-objek-penting/) — daftar ID tabel master, dokumen, ledger, dan codeunit posting standar BC.
 
 ## API & OData
 

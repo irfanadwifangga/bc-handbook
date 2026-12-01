@@ -20,7 +20,7 @@ Pengujian otomatis di Business Central dibangun menggunakan codeunit khusus bert
 
 Eksekusi pengujian dijalankan melalui runner seperti AL Test Tool dengan tingkat isolasi tertentu (Codeunit atau Disabled) agar data transaksi uji di-rollback secara otomatis setelah pengujian selesai.
 
-> ⚠️ Verifikasi: Dependensi library pengujian standar (seperti `Library - Sales`, `Library - Assert`, `Library - Random`) memerlukan referensi aplikasi pengujian resmi Microsoft (Test Runner / Tests-TestLibraries) pada manifest `app.json` lingkungan target.
+Terkonfirmasi di dokumentasi Microsoft Learn: pustaka bantu standar seperti `Library - Sales` dan `Library - Random` tergabung dalam aplikasi `Tests-TestLibraries` (sedangkan assertion menggunakan `Library Assert`), yang wajib dideklarasikan pada `dependencies` di `app.json` serta terpasang di environment sandbox/container target sebelum mengunduh symbols.
 
 ## Langkah di BC
 

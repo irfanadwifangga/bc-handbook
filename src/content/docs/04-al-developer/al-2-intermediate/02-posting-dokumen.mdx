@@ -18,7 +18,11 @@ Memahami alur posting Sales dan Purchase, menambah field ke dokumen terposting, 
 
 Posting di BC mengubah dokumen (Sales Order/Invoice) menjadi ledger entry. Alur utama melewati **Codeunit 80 "Sales-Post"** untuk penjualan dan **Codeunit 90 "Purch.-Post"** untuk pembelian. Kedua codeunit ini memanggil puluhan event di setiap tahap: validasi header, validasi line, pembuatan ledger entry, dan finalisasi.
 
-> ⚠️ Verifikasi: Nomor Codeunit 80 untuk Sales-Post dan Codeunit 90 untuk Purch.-Post perlu dikonfirmasi pada symbols BC 29.x. Nama dan nomor bisa berubah antarversi.
+Berdasarkan dokumentasi resmi Microsoft Learn, **Codeunit 80 ("Sales-Post")** dan **Codeunit 90 ("Purch.-Post")** adalah codeunit inti untuk posting dokumen penjualan dan pembelian di Business Central.
+
+:::caution[Verifikasi sandbox/symbols]
+Dalam kode AL, selalu rujuk objek berdasarkan nama (`Codeunit::"Sales-Post"`, `Codeunit::"Purch.-Post"`) dan verifikasi ketersediaan serta namespace-nya (`Microsoft.Sales.Posting` / `Microsoft.Purchases.Posting`) pada symbols Base Application BC 29.x di sandbox target.
+:::
 
 Untuk **menambah field kustom ke dokumen terposting**, kamu perlu: (a) TableExtension pada tabel sumber dan tabel terposting, (b) subscriber pada event yang menyalin field dari dokumen ke posted document.
 
@@ -100,7 +104,9 @@ codeunit 50208 "MYP Copy Fields On Post"
 }
 ```
 
-> ⚠️ Verifikasi: Nama event `OnBeforeSalesInvHeaderInsert` dan parameter signature-nya perlu dicocokkan dengan symbols Codeunit 80 pada BC 29.x.
+:::caution[Verifikasi sandbox/symbols]
+Integration event `OnBeforeSalesInvHeaderInsert` pada Codeunit 80 (`Sales-Post`) terkonfirmasi di dokumentasi Microsoft Learn, tetapi daftar parameter lengkapnya (seperti `CommitIsSuppressed` atau `IsHandled`) wajib dicocokkan langsung dengan symbols Codeunit 80 pada BC 29.x melalui AL Explorer sebelum dikompilasi.
+:::
 
 ## Contoh praktik
 
@@ -114,7 +120,7 @@ codeunit 50208 "MYP Copy Fields On Post"
 
 <CheatGroup label="Objek posting">
 
-- **Codeunit 80** = Sales-Post, Codeunit 90 = Purch.-Post (⚠️ verifikasi).
+- **Codeunit 80** = Sales-Post, Codeunit 90 = Purch.-Post.
 - Tambah field: **TableExt** sumber + TableExt posted + subscriber copy.
 
 </CheatGroup>

@@ -20,7 +20,7 @@ Business Central menyediakan kerangka kerja ekstensibilitas AI untuk memungkinka
 
 Di lapisan backend AL, pengembang dapat memanfaatkan modul sistem Azure OpenAI resmi atau menyusun orkestrasi agen otomatis. Pendekatan ini wajib mematuhi prinsip Responsible AI, yaitu menempatkan manusia sebagai pengambil keputusan akhir (human-in-the-loop).
 
-> ⚠️ Verifikasi: Status ketersediaan fitur agen mandiri (autonomous agents) dan kuota model bahasa Azure OpenAI pada Business Central dapat berbeda antara status Preview dan General Availability (GA), serta memerlukan konfigurasi persetujuan privasi data di tingkat tenant.
+Terkonfirmasi di dokumentasi Microsoft Learn: fitur Copilot dan agen mandiri (seperti *Sales Order Agent* dan *Payables Agent*) serta tooling pengembangannya bergulir bertahap antara status Preview (ditandai properti `IsPreview` pada `PromptDialog`) dan General Availability (GA), memerlukan aktivasi serta kontrol akses RBAC/privasi di tingkat tenant, dan konsumsi Azure OpenAI atau Copilot Credits tunduk pada batas kuota serta konfigurasi sumber daya AI environment.
 
 ## Langkah di BC
 

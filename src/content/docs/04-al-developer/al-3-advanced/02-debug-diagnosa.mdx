@@ -20,7 +20,7 @@ Debugging lingkungan cloud produksi tidak memungkinkan breakpoint interaktif yan
 
 Untuk pemantauan jangka panjang, pengembang menyematkan telemetri kustom menggunakan `Session.LogMessage` atau modul standar `Feature Telemetry`. Data ini dikirim ke Azure Application Insights dan dianalisis menggunakan Kusto Query Language (KQL).
 
-> ⚠️ Verifikasi: Fitur Snapshot Debugging memerlukan izin konfigurasi sesi debugging pada Business Central Admin Center dan pengaturan parameter snapshot khusus pada file `launch.json`.
+Terkonfirmasi di dokumentasi Microsoft Learn: pengguna yang melakukan Snapshot Debugging wajib memiliki permission set `D365 Snapshot Debug`, mengambil `userId` dan `sessionId` sesi target dari Business Central Admin Center (halaman Sessions pada environment terkait), serta memakai profil `"request": "snapshot"` di `.vscode/launch.json`.
 
 ## Langkah di BC
 

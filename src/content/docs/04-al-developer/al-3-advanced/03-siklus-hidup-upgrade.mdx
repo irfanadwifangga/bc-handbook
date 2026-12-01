@@ -20,7 +20,7 @@ Ketika ekstensi dipasang pertama kali, codeunit `Subtype = Install` menginisiali
 
 Untuk memastikan skrip upgrade tidak dieksekusi berulang kali pada data yang sama (idempoten), pengembang wajib menggunakan pustaka `Upgrade Tag`. Perubahan skema juga harus mematuhi siklus deprecation terstruktur: dari `ObsoleteState = Pending` menuju `Removed`, dilengkapi `ObsoleteReason` dan `ObsoleteTag` agar tidak memicu breaking change bagi ekstensi lain.
 
-> ⚠️ Verifikasi: Eksekusi upgrade codeunit di lingkungan SaaS berjalan otomatis saat proses sinkronisasi versi, sedangkan pada pengujian lokal/sandbox docker memerlukan sinkronisasi skema manual via Sync-NAVApp / Start-NAVAppDataUpgrade.
+Terkonfirmasi di dokumentasi Microsoft Learn: pada Business Central online (SaaS), sinkronisasi skema dan eksekusi codeunit `Subtype = Upgrade` dikelola otomatis oleh platform saat pembaruan ekstensi, sedangkan pada lingkungan on-premises atau container Docker administrator menjalankan sinkronisasi skema dan data upgrade secara eksplisit melalui cmdlet `Publish-NAVApp`, `Sync-NAVApp`, dan `Start-NAVAppDataUpgrade`.
 
 ## Langkah di BC
 

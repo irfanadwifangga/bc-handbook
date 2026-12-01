@@ -20,7 +20,7 @@ Keamanan objek AL diatur melalui **permission set** dan **permission set group**
 
 Untuk data sensitif seperti API key atau token autentikasi, jangan simpan di tabel biasa atau teks polos. Gunakan **IsolatedStorage** dengan scope User atau Company. Untuk parameter rahasia di memori, manfaatkan tipe **SecretText** agar nilai tidak bocor lewat log telemetri atau debugger.
 
-> ⚠️ Verifikasi: Ketersediaan dan dukungan method `SecretText` pada IsolatedStorage (misalnya `IsolatedStorage.Get` dengan `SecretText`) perlu dicocokkan dengan symbols runtime 18.0 pada BC 29.x.
+Dokumentasi resmi Microsoft Learn mengonfirmasi dukungan tipe `SecretText` pada `IsolatedStorage.Set(Key, Value [, DataScope])` dan `IsolatedStorage.Get(Key [, DataScope], var Value: SecretText)` (nilai `SecretText` tampil sebagai `<HiddenValue>` di debugger), sehingga cocok dipadukan dengan `[NonDebuggable]` untuk mencegah kebocoran rahasia.
 
 Dalam penanganan error, **TryFunction** mengembalikan boolean tanpa rollback otomatis pada database jika terjadi error di dalamnya, namun memiliki batasan ketat (tidak boleh ada operasi tulis sebelum error). Standar modern mengutamakan **ErrorInfo** yang mendukung **collectible errors** via `[ErrorBehavior(ErrorBehavior::Collect)]`, memungkinkan validasi mengumpulkan semua error form sebelum menampilkan daftar lengkap ke pengguna.
 
@@ -60,7 +60,7 @@ codeunit 50214 "MYP Security Storage"
 }
 ```
 
-> ⚠️ Verifikasi: Syntax overload `IsolatedStorage.Get(Key, DataScope, SecretText)` dan atribut `[NonDebuggable]` perlu diverifikasi terhadap symbols BC 29.x.
+Overload `IsolatedStorage.Get(Key, DataScope, var Value: SecretText)` dan atribut `[NonDebuggable]` (pada procedure maupun variabel) terkonfirmasi di dokumentasi Microsoft Learn; tetap cocokan target `runtime` pada `app.json` saat kompilasi di sandbox.
 
 ```text
 codeunit 50215 "MYP Collectible Error Demo"

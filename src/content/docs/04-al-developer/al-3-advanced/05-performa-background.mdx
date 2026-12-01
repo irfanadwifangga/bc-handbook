@@ -20,7 +20,7 @@ Eksekusi modifikasi baris demi baris (`repeat ... Modify(true)`) pada jutaan rec
 
 Untuk tugas pemrosesan berdurasi panjang, pengembang memanfaatkan pemrosesan asinkron seperti `TaskScheduler.CreateTask` atau `Job Queue`. Sedangkan untuk kalkulasi berat pada antarmuka halaman tanpa memblokir interaksi pengguna, Business Central menyediakan Page Background Task (PBT).
 
-> ⚠️ Verifikasi: Pemanggilan `ModifyAll` tidak memicu trigger `OnModify` pada record kecuali parameter `RunTrigger` diset `true`, yang akan mengubah perilakunya kembali menjadi row-by-row di tingkat platform.
+Terkonfirmasi di dokumentasi Microsoft Learn: `Record.ModifyAll(Field, NewValue [, RunTrigger])` secara default (`RunTrigger = false`) menjalankan pembaruan set-based di SQL tanpa memanggil trigger `OnModify`, sedangkan jika `RunTrigger = true` (atau terdapat subscriber `OnDatabaseModify` pada tabel) platform mengeksekusi `OnModify` baris demi baris; trigger `OnValidate` field tidak pernah dijalankan oleh `ModifyAll`.
 
 ## Langkah di BC
 

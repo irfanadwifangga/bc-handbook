@@ -56,7 +56,9 @@ codeunit 50205 "MYP Sales Post Subscriber"
 }
 ```
 
-> ⚠️ Verifikasi: Nama event `OnBeforePostSalesDoc` dan signature-nya perlu dicocokkan dengan symbols Codeunit 80 pada BC 29.x melalui AL Explorer.
+:::caution[Verifikasi sandbox/symbols]
+Integration event `OnBeforePostSalesDoc` terkonfirmasi ada pada Codeunit 80 (`Sales-Post`) di dokumentasi Microsoft Learn, namun parameter signature lengkapnya (seperti `CommitIsSuppressed`, `PreviewMode`, `HideProgressWindow`, `IsHandled`, `CalledBy` beserta modifier `var`) dapat berbeda antarversi Base Application dan wajib dicocokkan dengan symbols target BC 29.x di AL Explorer sebelum kompilasi.
+:::
 
 ```text
 // Manual binding

@@ -10,7 +10,7 @@
 - **Apa:** Situs dokumentasi & kurikulum Dynamics 365 Business Central (BC), berisi materi belajar bertingkat, cheatsheet, dan latihan.
 - **Untuk siapa:** Seorang Business Analyst yang juga mempelajari API atas permintaan atasan.
 - **Bahasa konten:** Indonesia. Istilah teknis tetap English.
-- **Track prioritas:** Business Analysis (Track 3A) dan Integrasi & API (Track 3B). Track lain (AL Developer, Admin/DevOps, AI/Agents) bersifat opsional.
+- **Track prioritas:** Business Analysis (Track 3A), Integrasi & API (Track 3B), dan AL Developer (Jalur AL-1 s.d. AL-3). Track lain (Admin/DevOps, AI/Agents) bersifat opsional.
 - **Versi BC saat penulisan:** 29.x (2026 release wave 2).
 
 ## Tech stack
@@ -63,11 +63,11 @@
 
 ## Prioritas jika waktu terbatas
 
-Cheatsheet harian (Fase 5.3) → Level 1 Basic (5.4) → Business Analysis (5.6) → API (5.7) → sisanya.
+Cheatsheet harian (Fase 5.3) → Level 1 Basic (5.4) → Business Analysis (5.6) → API (5.7) → Jalur AL Developer (5.7a–5.7c) → sisanya.
 
 ## Yang TIDAK perlu dikerjakan kecuali diminta
 
-- Track opsional: AL Developer (3C), Admin/DevOps (3D), AI/Agents/MCP.
+- Track opsional: Admin/DevOps (3D), AI/Agents/MCP.
 - Modul opsional: Manufacturing, Warehouse, Service, Projects, Cost Accounting.
 - Deploy ke production.
 - Konten dalam bahasa Inggris (semua konten ditulis dalam bahasa Indonesia).

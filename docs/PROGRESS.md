@@ -4,13 +4,12 @@
 
 ---
 
-## Ringkasan status terkini — 2026-11-19
+## Ringkasan status terkini — 2026-12-01
 
-- Konten Fase 5.0–5.9 selesai secara menyeluruh. Track BA, API, seluruh Jalur AL Developer (AL-1, AL-2, AL-3), 22 cheatsheet, 35 latihan/capstone, glosarium, referensi, dan progress tracker telah terpasang dan diaudit tanpa tautan rusak atau kebocoran data rahasia.
-- U1, U2, U3, U4, dan U5 selesai. Font Geist self-hosted aktif, styling kartu/tabs/code block tuntas, dan landing page telah direstrukturisasi menjadi 3 seksi utama. U6 (audit visual) menyusul.
-- Pilot FlowPlayer Sales dan ReferenceVideo sudah tersedia. Favicon lokal masih belum dilacak Git. Indeks Expert/latihan/cheatsheet/landing sudah diselaraskan dan ekspektasi 404 Business Analysis yang usang sudah diperbaiki.
-- Lampiran kurikulum terbaru menambah jalur AL prioritas tinggi, Fase 5.7a–5.7c, cheatsheet #17–#22, latihan AL1–AL9 dan capstone AL; semuanya masih rencana, belum dikerjakan. Fase 5.7a–5.7c, 5.8 dan 5.9 tetap terbuka.
-- Verifikasi terakhir: build 140 halaman, 3 tes Bun, 23.366 tautan internal/anchor valid, 0 rahasia kredensial (164 file dipindai), dan 139 file konten memiliki metadata bc_version_verified 29.x & last_verified lengkap. Seluruh fase kurikulum 5.0–5.9 selesai. Tidak ada push/deploy.
+- Konten Fase 5.0–5.9 selesai secara menyeluruh. Track BA, API, seluruh Jalur AL Developer (AL-1, AL-2, AL-3), 20 cheatsheet di folder cheatsheets, 35 latihan/capstone, glosarium, referensi, dan progress tracker telah terpasang dan diaudit tanpa tautan rusak atau kebocoran data rahasia.
+- U1, U2, U3, U4, U5, dan U6 selesai. Font Geist self-hosted aktif, styling kartu/tabs/code block tuntas, landing page direstrukturisasi menjadi 3 seksi utama, dan audit visual penuh U6 lulus pada 652 tes Playwright + spot-check Axe 0 violations (batas: 5 cheatsheet pre-existing >1 halaman A4 dan CLI `lighthouse` belum tersedia).
+- `FlowPlayer`, `BCEcosystemDiagram` (SVG + Panzoom + fullscreen native), dan `ReferenceVideo` sudah tersedia. `public/favicon.svg` sudah dilacak Git. Indeks Expert/latihan/cheatsheet/landing sudah diselaraskan dan ekspektasi 404 Business Analysis yang usang sudah diperbaiki.
+- Verifikasi terakhir: build 142 halaman + Pagefind, 3 tes Bun, 0 tautan internal rusak di seluruh `src/content/docs/` (23.366 tautan internal/anchor valid pada audit Fase 5.9), 0 rahasia kredensial pada diff & konten, dan 141 file konten `.md/.mdx` memiliki metadata `bc_version_verified` 29.x & `last_verified` lengkap. Seluruh fase kurikulum 5.0–5.9 selesai. Tidak ada push/deploy.
 - Log di bawah bersifat historis: kalimat “belum dimulai” atau “menunggu persetujuan” pada entri lama merujuk waktu entri tersebut, bukan status terkini.
 
 ## Fase Pembangunan Situs
@@ -30,6 +29,16 @@
 - [x] **5.9** — Audit: link rusak, `last_verified`, data rahasia, uji mobile
 
 ## Log
+
+### Hasil U6, Cheatsheet #08, Sinkronisasi Docs & Verifikasi AL — 2026-12-01
+
+- **Cheatsheet #08 (`src/content/docs/cheatsheets/08-nomor-objek-penting.mdx`) & indeks:** Ditambahkan cheatsheet #08 siap cetak 1 halaman A4 berisi 15 objek standar BC 29.x, panduan verifikasi Page Inspection (`Ctrl+Alt+F1`) & AL Explorer, rentang ID standar, dan 4 tautan resmi Microsoft Learn. Indeks `src/content/docs/cheatsheets/index.md` dan `src/content/docs/index.mdx` diselaraskan sebagai `20 Cheatsheets`.
+- **Verifikasi AL-2 & AL-3:** 15 penanda di 12 file modul `al-2-intermediate/` dan `al-3-advanced/` diverifikasi terhadap dokumentasi resmi Microsoft Learn (BC 29.x / 2026 wave 2), penanda `⚠️` mentah dihapus, catatan `:::caution[Verifikasi sandbox/symbols]` ditambahkan bila perlu cek symbols lokal, dan semua `:::caution[Belum dikompilasi]` dipertahankan.
+- **Sinkronisasi dokumen panduan:** `docs/DESIGN.md` (Bagian 2, 4.11, Lampiran A U6), `AGENTS.md` (Jalur AL Developer aktif/prioritas), dan `docs/PROGRESS.md` (ringkasan atas + status `public/favicon.svg`) diselaraskan dengan implementasi aktual (`FlowPlayer` + `BCEcosystemDiagram` dengan `@panzoom/panzoom` & Fullscreen API native).
+- **Perbaikan aksesibilitas (Axe):** `src/components/ProgressChecklist.astro` menambahkan `aria-label="Progres penyelesaian latihan"` pada `#bc-progress-bar-wrap`; `src/scripts/scrollable-tables.js` dipasang lewat tag `<script>` terpisah di `src/components/Footer.astro` untuk memberi `tabindex="0"` hanya pada `.sl-markdown-content table` yang overflow horizontal.
+- **Verifikasi nyata:** `bun test` lulus (3 pass, 0 fail); `bun run build` lulus (142 halaman statis + Pagefind 142 file HTML); Playwright E2E penuh lulus `652 passed (0 failed)` via `node node_modules/@playwright/test/cli.js test` (Brave, port 4323 berhenti bersih); spot-check Axe WCAG 2A/AA & 2.1A/AA pada `/`, `/00-orientasi/01-ekosistem-alur-kerja/`, dan `/cheatsheets/08-nomor-objek-penting/` menghasilkan `0 violations`; cetak PDF A4 nyata meluluskan 15/20 cheatsheet 1 halaman (`08` 1 halaman; pre-existing `12, 19, 20, 22` = 2 halaman dan `21` = 3 halaman karena panjang konten); `0` secret/token, `0` emoji/tanda mentah di `src/`, `0` tautan internal rusak, dan `141/141` file konten memiliki metadata lengkap.
+- **Batas uji:** CLI `lighthouse` tidak terpasang (`PATH: None`) sehingga skor Lighthouse mobile landing belum diukur; `bunx playwright test` gagal resolusi modul di Bun sehingga dijalankan lewat Node.
+- Commit message: `docs: add cheatsheet #08, sync docs, verify AL notes, and complete U6 audit`
 
 ### Penyelarasan Grid Diagram & Fullscreen Native — 2026-11-19
 

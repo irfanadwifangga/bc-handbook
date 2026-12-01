@@ -1,0 +1,41 @@
+---
+title: Nomor objek penting
+bc_version_verified: "29.x"
+last_verified: "2026-12-01"
+tableOfContents: false
+sidebar:
+  order: 8
+---
+
+<div class="bc-cheatsheet">
+
+Nomor standar **Base Application** BC 29.x (`0–49.999`; PTE/latihan `50.000–99.999`; AppSource `70.000.000–74.999.999`).
+
+| Tipe | ID | Nama objek | Peran utama |
+| --- | --- | --- | --- |
+| Table | `15` | `G/L Account` | Daftar akun Chart of Accounts dan atribut posting. |
+| Table | `17` | `G/L Entry` | Catatan debit/kredit final di buku besar umum. |
+| Table | `18` | `Customer` | Master pelanggan, syarat bayar, dan posting group. |
+| Table | `21` | `Cust. Ledger Entry` | Ledger piutang pelanggan (invoice, payment, sisa). |
+| Table | `23` | `Vendor` | Master pemasok, syarat bayar, dan posting group. |
+| Table | `25` | `Vendor Ledger Entry` | Ledger utang pemasok (invoice, payment, sisa). |
+| Table | `27` | `Item` | Master barang/jasa, UoM, dan metode costing. |
+| Table | `32` | `Item Ledger Entry` | Riwayat kuantitas mutasi persediaan. |
+| Table | `36` | `Sales Header` | Header dokumen penjualan aktif (Quote–Credit Memo). |
+| Table | `37` | `Sales Line` | Baris item, akun, harga, dan kuantitas penjualan. |
+| Table | `38` | `Purchase Header` | Header dokumen pembelian aktif (Quote–Credit Memo). |
+| Table | `39` | `Purchase Line` | Baris item, akun, biaya, dan kuantitas pembelian. |
+| Table | `5802` | `Value Entry` | Ledger nilai biaya (expected/actual & adjustment). |
+| Codeunit | `80` | `Sales-Post` | Rutin posting utama dokumen penjualan. |
+| Codeunit | `90` | `Purch.-Post` | Rutin posting utama dokumen pembelian. |
+
+**Verifikasi sandbox & symbols:** Cocokkan nomor objek, nama field, dan signature event di sandbox target lewat **Page Inspection** (`Ctrl+Alt+F1`) atau **AL Explorer** (`AL: Download Symbols`) sebelum dipakai di package/AL; isi di atas terverifikasi pada dokumen Microsoft Learn BC 29.x (belum diuji di sandbox).
+
+## Sumber resmi
+
+- [Page Inspection](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-inspecting-pages).
+- [AL Explorer](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-al-explorer).
+- [Object ID ranges](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-object-ranges).
+- [Posting penjualan dan Sales-Post](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-sales-posting).
+
+</div>

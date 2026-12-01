@@ -24,7 +24,7 @@ Memahami Query object, SetCurrentKey, CalcSums, operasi bulk, SetLoadFields, dan
 
 **SetLoadFields** (partial record) memberi tahu server untuk hanya mengambil field tertentu dari database, mengurangi transfer data secara signifikan. Di BC 29.x, partial record semakin penting karena tabel sistem makin besar dan performa jaringan menjadi faktor.
 
-> ⚠️ Verifikasi: Implikasi spesifik v29.x terhadap performa (misalnya perubahan perilaku SetLoadFields atau indeks baru) perlu dikonfirmasi dengan release note resmi BC 2026 wave 2.
+Terkonfirmasi pada rilis BC 2026 release wave 2 (v29 / runtime 18.0): perilaku partial record `SetLoadFields` tetap memuat field Primary Key, `SystemId`, audit field, dan field yang sedang difilter secara otomatis (hanya mendukung `FieldClass = Normal`), sementara platform v29 menambah kemampuan menyalakan/mematikan index lewat kode AL, mendefinisikan key yang mencakup field base table sekaligus table extension, serta kontrol SIFT index oleh administrator.
 
 ## Langkah di BC
 

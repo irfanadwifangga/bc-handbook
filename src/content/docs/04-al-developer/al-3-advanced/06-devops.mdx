@@ -20,7 +20,7 @@ Manajemen kode AL modern mengandalkan Git dengan repositori yang terisolasi dari
 
 Untuk eksekusi build dan pengujian yang dapat direproduksi, pipeline sering memanfaatkan BcContainerHelper yang memutar kontainer Docker Business Central secara otomatis. Selain itu, fitur lokalisasi bahasa dikelola melalui file terjemahan standar XLIFF (`.xlf`).
 
-> ⚠️ Verifikasi: Pipeline AL-Go memerlukan konfigurasi GitHub Secrets (seperti `AuthContext` atau kredensial service principal Azure) dan runner dengan kapasitas komputasi yang memadai untuk menjalankan kontainer build.
+Terkonfirmasi di dokumentasi Microsoft Learn dan AL-Go for GitHub: autentikasi deployment ke Business Central menggunakan GitHub Secret bernama `AuthContext` (atau `<EnvironmentName>-AuthContext` / `AUTHCONTEXT` pada GitHub Environments) berisi JSON kredensial/service principal Microsoft Entra ID, dan workflow build berbasis kontainer membutuhkan runner dengan kapasitas komputasi serta ruang disk yang memadai.
 
 ## Langkah di BC
 
