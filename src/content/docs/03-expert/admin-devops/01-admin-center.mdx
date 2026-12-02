@@ -1,0 +1,86 @@
+---
+title: "3D.1 Business Central Admin Center"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Expert
+sidebar:
+  order: 1
+---
+
+import CheatBox from '../../../../components/CheatBox.astro';
+import CheatGroup from '../../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Mengelola environment online, jadwal pembaruan, ekstensi terpasang, cadangan pemulihan, dan integrasi telemetri melalui Business Central Admin Center.
+
+## Konsep singkat
+
+**Business Central Administration Center** adalah portal terpusat untuk mengelola tenant dan environment Business Central Online. Aksesnya dibatasi bagi pengguna dengan peran Microsoft Entra **Dynamics 365 Administrator** atau **Dynamics 365 Business Central Administrator**, serta mitra resmi melalui GDAP (*Granular Delegated Admin Privileges*).
+
+Melalui portal ini, administrator mengisolasi pekerjaan di sandbox, menyalin environment untuk uji data aktual, melakukan *point-in-time restore* hingga 28 hari ke belakang, mengatur jendela pembaruan (*update window*), memantau aplikasi (*Manage Apps*), dan menghubungkan telemetri ke **Azure Application Insights**. Pengelolaan fitur AI serta pemantauan kuota berbasis konsumsi (*Copilot Credits*) juga dikendalikan bersama pengaturan di Power Platform Admin Center dan halaman *Copilot & agent capabilities*.
+
+## Langkah di BC
+
+1. Buka Admin Center melalui URL `https://businesscentral.dynamics.com/<TENANT_ID>/admin` atau menu **Settings > Admin Center** dari klien web Business Central.
+2. Pada menu **Environments**, buat sandbox baru dengan tipe **Sandbox** (bukan Production) dan pilih versi aplikasi yang sesuai untuk pengujian CRONUS.
+3. Untuk menguji skenario dengan data terkini, gunakan aksi **Copy** dari environment sumber ke sandbox target yang terpisah.
+4. Jika terjadi kerusakan konfigurasi atau penghapusan tidak sengaja, jalankan **Restore** (*point-in-time*) ke titik waktu dalam rentang retensi 28 hari. Pastikan akun admin juga memiliki permission set `D365 BACKUP/RESTORE` di dalam environment tersebut dan perhatikan batas jumlah restore bulanan pada langganan.
+5. Buka tab **Update settings** pada detail environment untuk menetapkan **Update Window** (jam mulai dan berakhir harian) di luar jam operasional bisnis agar pembaruan minor/major tidak memutus sesi pengguna aktif.
+6. Buka **Apps** (*Manage Apps*) untuk memeriksa daftar Global Apps (AppSource), Per-Tenant Extensions (PTE), dan DEV extensions; jadwalkan pembaruan app ke *next update window* bila pembaruan memerlukan sinkronisasi skema.
+7. Pada detail environment, isi **Application Insights Connection String** untuk mengalirkan log telemetri jangka panjang dan pantau tab **Telemetry** untuk diagnosa cepat.
+
+```text
+// URL akses Admin Center (ganti <TENANT_ID> dengan ID tenant milik sendiri)
+https://businesscentral.dynamics.com/<TENANT_ID>/admin
+
+// Prasyarat minimum Point-in-Time Restore:
+// 1. Peran Entra: Dynamics 365 Admin / BC Admin
+// 2. Permission set BC pada environment target: D365 BACKUP/RESTORE
+// 3. Pengaturan Update Window & App Insights Connection String ikut terbawa pada environment hasil restore
+```
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Akses dan environment">
+
+- Gunakan **Entra Admin Role** atau GDAP resmi.
+- Pisahkan **Sandbox** uji dari Production.
+
+</CheatGroup>
+
+<CheatGroup label="Update dan restore">
+
+- Atur **Update Window** di luar jam kerja.
+- **Restore** mendukung retensi hingga 28 hari.
+
+</CheatGroup>
+
+<CheatGroup label="Aplikasi dan telemetri">
+
+- Pantau PTE dan AppSource di **Manage Apps**.
+- Hubungkan **Application Insights** via connection string.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Menjalankan eksperimen *copy*, *restore*, atau pemasangan ekstensi uji langsung pada environment **Production**, membiarkan **Update Window** kosong sehingga pembaruan berjalan saat jam sibuk, atau memberi peran admin tanpa batas ke akun non-administrator.
+:::
+
+## Latihan terkait
+
+[Cheatsheet Release & Upgrade](/cheatsheets/12-release-upgrade-checklist/) · [Cheatsheet AI/Agent Safety](/cheatsheets/13-ai-agent-safety-checklist/).
+
+## Sumber resmi
+
+- [Administration of Business Central Online](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/tenant-admin-center).
+- [Managing Apps in the Admin Center](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/manage-apps).
+- [Managing Major and Minor Updates](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/itpro-managing-updates).
+
+Dokumentasi diperiksa pada 2 Desember 2026 terhadap panduan Microsoft Learn Business Central 29.x; tindakan administratif pada tenant langsung belum dijalankan oleh penulis.

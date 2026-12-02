@@ -30,3 +30,8 @@ Tes memakai profil baru, bukan profil browser utama. Config mengelola preview se
 Cakupan: route dan 404, overflow body, desktop 1280px/mobile 360px, light/dark, fokus skip-link, bayangan navigasi, pemenggalan kata tabel, serta warna/aksesibilitas konten Orientasi. Axe pada regression test memeriksa seluruh halaman Orientasi, termasuk header. Tes tambahan memeriksa label tema, spasi footer, Ctrl+K, hasil search, dan Escape.
 
 Screenshot kegagalan dan trace tersimpan di `.codex-tmp/playwright-results/`, yang diabaikan Git. Tes ini bukan pengganti seluruh pemeriksaan keyboard manual, screen reader, atau browser Firefox/WebKit.
+
+## Dokumen lanjutan
+
+- Panduan deploy ke Vercel & konfigurasi `SITE_URL` / `VERCEL_PROJECT_PRODUCTION_URL`: [`docs/DEPLOYMENT.md`](./DEPLOYMENT.md).
+- Checklist kompilasi snippet & uji sandbox AL di BC 29.x: [`docs/AL-SANDBOX-CHECKLIST.md`](./AL-SANDBOX-CHECKLIST.md).

@@ -1,12 +1,12 @@
 ---
 title: Cheatsheets
 bc_version_verified: "29.x"
-last_verified: "2026-12-01"
+last_verified: "2026-12-02"
 sidebar:
   order: 0
 ---
 
-Dua puluh cheatsheet tersedia (#01–#10, #12, dan #14–#22): delapan ringkasan harian (termasuk nomor objek penting), API/OData, AL (dasar & lanjutan), Release & Upgrade, RapidStart, Gap-Fit, Process Mapping, serta 6 cheatsheet spesifik AL Developer (#17–#22). Padanan butir #11 (Glosarium ID ↔ EN) tersedia di halaman [Glosarium](/glosarium/), sedangkan butir #13 (AI/Agent Safety Checklist) bersifat opsional dan belum dibuat. Gunakan contoh hanya di sandbox CRONUS; verifikasi sandbox tetap diperlukan untuk kode AL, signature event, dan nomor objek lokal.
+Dua puluh satu cheatsheet tersedia (#01–#10, #12–#13, dan #14–#22): delapan ringkasan harian (termasuk nomor objek penting), API/OData, AL (dasar & lanjutan), Release & Upgrade, AI/Agent Safety Checklist, RapidStart, Gap-Fit, Process Mapping, serta 6 cheatsheet spesifik AL Developer (#17–#22). Padanan butir #11 (Glosarium ID ↔ EN) tersedia di halaman [Glosarium](/glosarium/). Gunakan contoh hanya di sandbox CRONUS; verifikasi sandbox tetap diperlukan untuk kode AL, signature event, dan nomor objek lokal.
 
 ## Navigasi & shortcut
 
@@ -51,6 +51,10 @@ Dua puluh cheatsheet tersedia (#01–#10, #12, dan #14–#22): delapan ringkasan
 ## Release & Upgrade Checklist
 
 [Buka cheatsheet](./12-release-upgrade-checklist/) — checklist upgrade wave 1/2, fitur mandatory, dan uji kompatibilitas.
+
+## AI/Agent Safety Checklist
+
+[Buka cheatsheet](./13-ai-agent-safety-checklist/) — checklist human review, permission minimal, audit log, Copilot Credits, privasi data, dan evaluasi akurasi agen BC 29.x.
 
 ## Configuration Worksheet / RapidStart
 

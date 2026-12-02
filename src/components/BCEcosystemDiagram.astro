@@ -120,14 +120,14 @@
       <!-- 3. Inventory (370 s.d. 650) -->
       <g class="bc-node-group" data-diagram-stage="2" aria-label="3. Inventory & Costing" transform="translate(370, 150)">
         <rect width="280" height="115" rx="8" class="bc-node-rect" />
-        <rect width="280" height="4" rx="2" fill="var(--bc-warning, #f59e0b)" />
+        <rect width="280" height="4" rx="2" fill="var(--bc-warning)" />
         <text x="140" y="65" text-anchor="middle" class="bc-node-title">3. Inventory & Costing</text>
       </g>
 
       <!-- 4. Sales (700 s.d. 980) -->
       <g class="bc-node-group" data-diagram-stage="3" aria-label="4. Sales (O2C)" transform="translate(700, 150)">
         <rect width="280" height="115" rx="8" class="bc-node-rect" />
-        <rect width="280" height="4" rx="2" fill="var(--bc-success, #10b981)" />
+        <rect width="280" height="4" rx="2" fill="var(--bc-success)" />
         <text x="140" y="65" text-anchor="middle" class="bc-node-title">4. Sales (O2C)</text>
       </g>
 
@@ -226,7 +226,7 @@
   }
   .bc-diagram-title {
     font-size: var(--bc-text-xs);
-    font-weight: 600;
+    font-weight: var(--bc-weight-label);
     color: var(--bc-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -240,16 +240,16 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 28px;
-    height: 28px;
+    min-width: var(--bc-diagram-btn-size);
+    height: var(--bc-diagram-btn-size);
     font-size: var(--bc-text-sm);
-    font-weight: 600;
+    font-weight: var(--bc-weight-label);
     color: var(--bc-text);
     background: var(--bc-surface-2);
     border: var(--bc-border-width) solid var(--bc-border);
     border-radius: var(--bc-radius-sm);
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: border-color var(--bc-transition), color var(--bc-transition);
   }
   .bc-diagram-tool-btn:hover {
     border-color: var(--bc-accent);
@@ -265,9 +265,9 @@
     background: var(--bc-surface-2);
     border: var(--bc-border-width) solid var(--bc-border);
     border-radius: var(--bc-radius-sm);
-    padding: 4px 10px;
+    padding: var(--bc-space-1) var(--bc-space-3);
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: border-color var(--bc-transition), color var(--bc-transition);
   }
   .bc-diagram-expand-btn:hover {
     border-color: var(--bc-accent);
@@ -287,7 +287,7 @@
     fill: var(--bc-surface-2);
     stroke: var(--bc-border);
     stroke-width: 1.5;
-    transition: stroke 0.15s ease, fill 0.15s ease;
+    transition: stroke var(--bc-transition), fill var(--bc-transition);
   }
   .bc-node-group { cursor: pointer; }
   .bc-node-group:is(:hover, :focus-visible, [aria-pressed='true']) .bc-node-rect {
@@ -295,13 +295,13 @@
     stroke: var(--bc-accent);
   }
   .bc-node-title {
-    font-size: 19px;
-    font-weight: 700;
+    font-size: var(--bc-text-lg);
+    font-weight: var(--bc-weight-heading);
     fill: var(--bc-text);
   }
   .bc-flow-pill-text {
-    font-size: 11px;
-    font-weight: 600;
+    font-size: var(--bc-diagram-pill-text);
+    font-weight: var(--bc-weight-label);
     fill: var(--bc-text);
   }
   .bc-ecosystem-caption {

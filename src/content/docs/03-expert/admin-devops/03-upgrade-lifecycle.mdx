@@ -1,0 +1,83 @@
+---
+title: "3D.3 Siklus Upgrade dan Release Wave"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Expert
+sidebar:
+  order: 3
+---
+
+import CheatBox from '../../../../components/CheatBox.astro';
+import CheatGroup from '../../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Merencanakan kesiapan upgrade dua gelombang rilis tahunan (*Release Wave*), memeriksa perubahan mandatori dan fitur usang (*deprecated*), serta menjaga kompatibilitas ekstensi pada BC 29.x.
+
+## Konsep singkat
+
+Business Central merilis dua pembaruan mayor setiap tahun: **Release Wave 1** (sekitar April) dan **Release Wave 2** (sekitar Oktober; **versi 29.0** merupakan 2026 release wave 2), ditambah pembaruan minor bulanan. Sejak September 2026, Microsoft juga memindahkan pelacakan rencana kapabilitas baru dari format release plan tradisional ke **AI at Work roadmap**.
+
+Pada setiap pembaruan mayor, terdapat perubahan yang bersifat **mandatory** (aktif otomatis atau tidak dapat dimatikan setelah upgrade) serta objek/fitur yang ditandai usang (`ObsoleteState = Pending` hingga `Removed`). Pada BC 29.x, contoh perubahan penting yang wajib diuji meliputi penghentian eksposur halaman Microsoft sebagai **SOAP** web service, serta fitur fungsional yang menjadi mandatori seperti metode *Manual flushing* tanpa pick, pembaruan nilai bawaan laporan keuangan, dan teks komunikasi *reminder terms*. Untuk menjaga integrasi tetap siap menghadapi v30, inventarisasi juga halaman Microsoft yang masih diekspos sebagai OData agar dipindahkan ke custom API atau PTE.
+
+## Langkah di BC
+
+1. **T-60 Hari (Audit Roadmap & Deprecation):** Periksa *What's New* dan daftar *Deprecated Platform Features* di Microsoft Learn; catat peringatan kompilasi `AL0432` pada ekstensi internal dan rencanakan migrasi dari endpoint SOAP/OData halaman standar ke REST API v2.0 atau Custom API page.
+2. **T-30 Hari (Sandbox Preview):** Buat environment bertipe **Preview** melalui Business Central Admin Center, unduh symbols terbaru ke VS Code, dan kompilasi ulang seluruh PTE terhadap target `runtime` wave baru (BC 29 menggunakan runtime `18.0`).
+3. **T-14 Hari (Uji Regresi & Dependensi):** Jalankan seluruh test suite otomatis (`AL Test Tool`), verifikasi skenario utama pengguna (termasuk lewat *Page Scripting* yang berstatus GA di BC 29), dan pastikan vendor app AppSource sudah merilis versi yang kompatibel. Jika ada app yang tidak kompatibel, Admin Center dapat menahan pembaruan dan mengirim notifikasi.
+4. **T-0 Hari (Eksekusi Update Window):** Tinjau *Feature Management* untuk fitur yang akan aktif permanen, jadwalkan *Update Window* di luar jam operasional, serta siapkan daftar antrean *Job Queue* yang perlu dijeda sementara bila ada proses batch berat.
+5. **T+7 Hari (Verifikasi Pasca-Rilis):** Periksa status update di Admin Center, aktifkan kembali *Job Queue*, lalu pantau Application Insights KQL untuk memastikan tidak ada lonjakan error runtime atau kunci database.
+
+```text
+Garis waktu kesiapan Release Wave (BC 29.x):
+[T-60] Audit What's New, Feature Management & Deprecated Features (SOAP/OData)
+  -> [T-30] Buat Preview Sandbox + Download Symbols + Cek AL0432 (ObsoleteState)
+  -> [T-14] Uji regresi (AL Test Tool & Page Scripting) + cek kompatibilitas AppSource
+  -> [T-0 ] Eksekusi pada Update Window di luar jam kerja
+  -> [T+7 ] Verifikasi Job Queue & telemetri Application Insights
+```
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Siklus dan jadwal">
+
+- BC Online rilis **2 wave/tahun** plus minor bulanan.
+- Selalu uji di **Preview Sandbox** sebelum T-0.
+
+</CheatGroup>
+
+<CheatGroup label="Kompatibilitas dan kode">
+
+- Tangani peringatan **AL0432** sebelum jadi `Removed`.
+- Migrasi **SOAP/OData** halaman Microsoft ke API.
+
+</CheatGroup>
+
+<CheatGroup label="Verifikasi pasca-upgrade">
+
+- Cek **Feature Management** dan status AppSource.
+- Pantau **Job Queue** dan telemetri di T+7.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Menunggu hingga tanggal pembaruan otomatis Production tanpa menguji di **Preview Sandbox**, mengabaikan peringatan `ObsoleteState = Pending` hingga terblokir pada versi berikutnya, atau tidak memeriksa kesiapan ekstensi AppSource pihak ketiga.
+:::
+
+## Latihan terkait
+
+[Cheatsheet #12 Release & Upgrade Checklist](/cheatsheets/12-release-upgrade-checklist/) · [Latihan AL8 — Upgrade dan deprecation](/latihan/al/al8-upgrade-obsolete/).
+
+## Sumber resmi
+
+- [Managing Major and Minor Updates](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/itpro-managing-updates).
+- [Deprecated Features in the Platform](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/upgrade/deprecated-features-platform).
+- [Upgrading Extension Code](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-upgrading-extensions).
+
+Dokumentasi diperiksa pada 2 Desember 2026 terhadap catatan rilis dan kebijakan Microsoft Learn Business Central 29.x; simulasi upgrade tenant belum dijalankan oleh penulis.

@@ -1,0 +1,33 @@
+---
+title: "AI/Agent Safety Checklist"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Expert
+tableOfContents: false
+sidebar:
+  order: 13
+---
+
+<div class="bc-cheatsheet">
+
+Checklist tata kelola **Copilot**, **Sales Order Agent**, **Payables Agent**, dan ekstensi AI (`PromptDialog` / MCP) di **Business Central Online 29.x** (uji di sandbox **CRONUS** dahulu).
+
+| Aspek keamanan | Kontrol wajib | Titik verifikasi |
+| --- | --- | --- |
+| **Human review** | Agen hanya membuat **draft** (*unposted quote/order/invoice*); posting butuh approval manusia. | Cek status Preview vs GA; wajibkan supervisor review baris & confidence sebelum post. |
+| **Permission minimal** | Beri role/profile & permission set khusus agen (**bukan** `SUPER`); batasi tabel & company. | Audit pemilik izin `Configure All Agents` (ID `9665`) dan akses delegated mailbox. |
+| **Audit log** | Pantau task pane agen, riwayat dokumen, serta telemetri `Feature Telemetry` (App Insights). | Pastikan log bebas token/PII; pasang alert saat error atau 403 melonjak. |
+| **Biaya (Credits)** | Bedakan Copilot bawaan (termasuk lisensi) vs agen otonom berbasis **Copilot Credits**. | Pantau kredit per aksi/baris faktur di Admin Center & Power Platform Admin Center. |
+| **Data sensitif** | Atur halaman **Copilot & agent capabilities** dan izin *cross-geography data movement*. | Simpan kunci Azure OpenAI di backend aman; larang pengiriman PII tanpa izin. |
+| **Evaluasi akurasi** | Uji ekstraksi email/PDF, pencocokan PO, item, dan pajak di sandbox **CRONUS**. | Catat kasus gagal (item ambigu, pajak salah) dan siapkan fallback manual. |
+
+**Model kontrol BC 29.x:** **Copilot Assistive** (termasuk lisensi; kontrol di *Copilot & agent capabilities*) · **Sales Order Agent** (Copilot Credits/aksi; shared mailbox terisolasi, draft quote/order) · **Payables Agent** (Copilot Credits/faktur & baris; *unposted draft* wajib review supervisor).
+
+Rujukan: [AL-3.8 AI dan agent di AL](/04-al-developer/al-3-advanced/08-ai-di-al/) · [3D.1 Admin Center](/03-expert/admin-devops/01-admin-center/). Terverifikasi di Microsoft Learn BC 29.x (belum diuji pada tenant langsung).
+
+## Sumber resmi
+
+- [Business Central AI & Responsible AI](https://learn.microsoft.com/en-us/dynamics365/business-central/ai-overview) · [Copilot Credits Billing](https://learn.microsoft.com/en-us/dynamics365/business-central/admin-consumption-billing).
+- [Sales Order Agent](https://learn.microsoft.com/en-us/dynamics365/business-central/sales-order-agent) · [Payables Agent](https://learn.microsoft.com/en-us/dynamics365/business-central/payables-agent-overview).
+
+</div>

@@ -1,0 +1,103 @@
+---
+title: "3D.5 Observability dan Application Insights KQL"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Expert
+sidebar:
+  order: 5
+---
+
+import CheatBox from '../../../../components/CheatBox.astro';
+import CheatGroup from '../../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Mengumpulkan telemetri environment dan ekstensi Business Central ke Azure Application Insights serta menulis kueri KQL untuk mendiagnosa query lambat, error runtime, dan penguncian database.
+
+## Konsep singkat
+
+Tab **Telemetry** di Admin Center menampilkan ringkasan cepat peristiwa terbaru, tetapi penyelidikan mendalam dan penyimpanan log jangka panjang membutuhkan integrasi **Azure Application Insights**. Seluruh sinyal standar platform dan sinyal kustom dari AL (`Feature Telemetry` atau `Session.LogMessage`) dikirim ke tabel `traces` (atau `AppTraces` pada Log Analytics Workspace).
+
+Setiap baris telemetri memuat detail kontekstual di dalam kolom JSON `customDimensions`, antara lain `eventId`, `aadTenantId`, `environmentName`, `environmentType`, `companyName`, `alObjectName`, dan `extensionName`. Beberapa `eventId` runtime penting yang terdokumentasi di Microsoft Learn adalah **`RT0005`** (kueri SQL melampaui ambang waktu bawaan 750 ms), **`RT0006`** (status berhasil/gagal pembuatan report), dan **`RT0012`** (*database lock timeout*).
+
+## Langkah di BC
+
+1. Siapkan resource Azure Application Insights di langganan Azure tim kamu dan salin **Connection String**-nya (jangan simpan connection string tenant nyata ke repositori publik).
+2. Buka **Business Central Admin Center > Environments**, pilih environment target (uji di Sandbox terlebih dahulu), lalu tempelkan Connection String pada bagian **Application Insights**.
+3. Jika mengembangkan ekstensi kustom yang perlu memancarkan telemetri sendiri, cantumkan pula Connection String aplikasi pada manifest `app.json` serta gunakan codeunit `Feature Telemetry` di AL.
+4. Buka Azure Portal > Application Insights > **Logs**, lalu jalankan kueri KQL pada tabel `traces` dengan menyaring rentang waktu (`timestamp > ago(...)`) dan `customDimensions.eventId` terlebih dahulu agar pemindaian tetap hemat biaya dan cepat.
+5. Gunakan kueri `RT0005` untuk menemukan objek AL dan kueri SQL dengan durasi eksekusi terlama, serta `RT0012` untuk melacak benturan kunci database (*lock timeout*).
+6. Buat **Alert Rule** di Azure Monitor (misalnya saat kemunculan `RT0012` atau error runtime `AL` melewati ambang tertentu dalam 15 menit) agar tim DevOps segera mengetahui regresi setelah rilis atau upgrade wave.
+
+```text
+// 1. Melacak SQL query lambat (RT0005, default > 750 ms)
+traces
+| where timestamp > ago(7d)
+| where customDimensions has "RT0005"
+| where customDimensions.eventId == "RT0005"
+| extend executionTime = totimespan(customDimensions.executionTime)
+| extend executionTimeInMS = executionTime / 1ms
+| project timestamp, executionTimeInMS,
+    environmentName = customDimensions.environmentName,
+    alObjectName = customDimensions.alObjectName,
+    extensionName = customDimensions.extensionName
+| order by executionTimeInMS desc
+
+// 2. Melacak database lock timeout (RT0012)
+traces
+| where timestamp > ago(2d)
+| where customDimensions has "RT0012"
+| where customDimensions.eventId == "RT0012"
+| project timestamp,
+    companyName = customDimensions.companyName,
+    alObjectName = customDimensions.alObjectName,
+    sqlStatement = customDimensions.sqlStatement,
+    sessionId = customDimensions.sessionId
+| order by timestamp desc
+```
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Integrasi dan tabel">
+
+- Aktifkan **Connection String** per environment.
+- Kueri utama memakai tabel **traces** dan `customDimensions`.
+
+</CheatGroup>
+
+<CheatGroup label="Event ID inti">
+
+- **RT0005** melacak kueri SQL lambat (> 750 ms).
+- **RT0006** status report; **RT0012** lock timeout.
+
+</CheatGroup>
+
+<CheatGroup label="Performa dan privasi">
+
+- Saring `timestamp` dan `has` sebelum kesamaan persis.
+- Dilarang mencatat **PII**, token, atau password ke log.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Menulis kueri KQL tanpa filter waktu sehingga memicu konsumsi kuota besar, mencatat data pribadi (PII) atau rahasia otentikasi ke telemetri kustom AL, atau mengabaikan kemunculan berulang `RT0012` pasca-deployment hingga memicu keluhan pengguna.
+:::
+
+## Latihan terkait
+
+[AL-3.2 Debugging tingkat lanjut dan diagnosa](/04-al-developer/al-3-advanced/02-debug-diagnosa/) · [Cheatsheet #21 AL Testing & Debugging](/cheatsheets/21-al-testing-debugging/).
+
+## Sumber resmi
+
+- [Monitoring and Analyzing Telemetry](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/telemetry-overview).
+- [Turn Environment Telemetry On or Off](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/telemetry-enable).
+- [Analyzing Database Lock Timeout Telemetry](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/telemetry-database-locks).
+- [Feature Telemetry in AL](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/telemetry-al-trace).
+
+Dokumentasi diperiksa pada 2 Desember 2026 terhadap dokumentasi Microsoft Learn Business Central 29.x; kueri KQL belum dieksekusi terhadap workspace Azure Application Insights langsung oleh penulis.

@@ -1,7 +1,7 @@
 ---
 title: Expert
 bc_version_verified: "29.x"
-last_verified: "2026-11-19"
+last_verified: "2026-12-02"
 sidebar:
   order: 0
 level: Expert
@@ -12,4 +12,8 @@ Track prioritas:
 - [Business Analysis](./business-analysis/) — sembilan materi, studi kasus BRD/gap-fit/UAT, serta latihan E1–E3 tersedia.
 - [Integrasi & API](./integrasi-api/) — delapan modul, contoh client Python, E4–E6 dan capstone BA/API tersedia; praktik sandbox belum dijalankan.
 
-[Jalur AL Developer](/04-al-developer/) memiliki materi AL-1 Fundamentals dan latihan AL1–AL3. AL-2/AL-3 belum tersedia; kompilasi dan praktik sandbox tetap harus dibuktikan pemilik. Admin/DevOps tetap opsional.
+Track opsional:
+
+- [Admin & DevOps](./admin-devops/) — lima modul mencakup Business Central Admin Center, strategi environment, siklus upgrade wave, otomasi CI/CD AL-Go for GitHub, dan observability Application Insights KQL.
+
+[Jalur AL Developer](/04-al-developer/) memiliki materi lengkap AL-1 Fundamentals, AL-2 Intermediate, dan AL-3 Advanced beserta latihan AL1–AL9 dan capstone AL; kompilasi serta praktik sandbox tetap harus dibuktikan pemilik.

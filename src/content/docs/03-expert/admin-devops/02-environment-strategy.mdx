@@ -1,0 +1,85 @@
+---
+title: "3D.2 Strategi Environment dan Promosi Ekstensi"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Expert
+sidebar:
+  order: 2
+---
+
+import CheatBox from '../../../../components/CheatBox.astro';
+import CheatGroup from '../../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Merancang topologi environment yang aman (DEV, UAT, Preview, Production) serta alur promosi ekstensi dari pengembangan hingga rilis terkendali.
+
+## Konsep singkat
+
+Pengembangan dan integrasi Business Central membutuhkan pemisahan peran antar-environment agar perubahan kode atau konfigurasi tidak mengganggu transaksi nyata. Secara umum, tim memisahkan **Sandbox DEV** (per pengembang, memakai data demo CRONUS dan publish langsung via VS Code sebagai ekstensi `DEV`), **Sandbox UAT/Staging** (lingkungan uji terintegrasi untuk validasi BA dan pemilik proses), **Sandbox Preview** (dipakai menjelang rilis *Release Wave* baru), dan **Production**.
+
+Di sisi ekstensi, **Per-Tenant Extension (PTE)** menggunakan rentang ID objek `50.000–99.999` dan diunggah khusus ke tenant tertentu, sedangkan **AppSource / Global App** didistribusikan lintas tenant melalui Microsoft AppSource. Ekstensi yang dipublikasikan lewat VS Code berstatus scope `DEV` dan tidak cocok dipromosikan langsung ke Production tanpa proses build terstruktur (`PTE` via Admin Center atau otomatisasi CI/CD).
+
+## Langkah di BC
+
+1. Sediakan satu **Sandbox DEV** terpisah untuk setiap pengembang atau fitur besar dengan data demo **CRONUS** agar eksperimen tabel, event, dan API tidak saling menimpa.
+2. Siapkan satu **Sandbox UAT** dari salinan bersih atau salinan Production yang telah disanitasi bila ada kebutuhan uji volume realistis; nonaktifkan integrasi eksternal (*webhook*, *Job Queue* keluar, atau kredensial API produksi) segera setelah penyalinan agar sandbox tidak mengirim data ke sistem eksternal.
+3. Terapkan alur promosi searah (`DEV -> Build/Test -> UAT -> Production`): jangan pernah menulis atau memodifikasi kode AL langsung di Production.
+4. Kompilasi paket `.app` bersih lewat pipeline atau build terisolasi dengan aturan analyzer aktif (`CodeCop`, `PerTenantExtensionCop`, `UICop`) sebelum masuk ke UAT.
+5. Pada tahap UAT, pasang paket PTE melalui menu **Manage Apps** di Admin Center (atau Automation API / pipeline CD), jalankan skenario bisnis end-to-end, dan catat bukti sign-off dari *process owner*.
+6. Promosikan versi `.app` yang identik (sudah lolos UAT) ke **Production** melalui jendela pemeliharaan yang terjadwal, lalu pantau telemetri dan *Job Queue* sesudah aktivasi.
+
+```text
+Alur promosi ekstensi (PTE):
+[Sandbox DEV: CRONUS] -> [Git PR: Compile + Test + Analyzer] -> [Sandbox UAT: Sign-off] -> [Production: Update Window]
+
+Catatan sanitasi pasca-copy Production ke Sandbox:
+- Hapus/ganti endpoint integrasi eksternal & client secret uji
+- Tahan Job Queue yang mengirim email/notifikasi ke pelanggan nyata
+- Verifikasi label environment & nama company sebelum pengujian API
+```
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Topologi environment">
+
+- Pisahkan **DEV**, **UAT**, **Preview**, dan Production.
+- Pakai **CRONUS** untuk eksperimen awal DEV.
+
+</CheatGroup>
+
+<CheatGroup label="Alur promosi kode">
+
+- Promosikan artefak **.app** yang teruji, bukan kode mentah.
+- Jalankan **PTE** di UAT sebelum Production.
+
+</CheatGroup>
+
+<CheatGroup label="Keamanan pasca-salin">
+
+- Matikan **Job Queue** dan webhook keluar di Sandbox.
+- Jangan pakai kredensial produksi di lingkungan uji.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Menyalin Production ke Sandbox lalu langsung menjalankan integrasi atau email otomatis sehingga dokumen uji terkirim ke vendor atau pelanggan nyata, atau mempromosikan paket `.app` ke Production yang berbeda build-nya dari yang diuji di UAT.
+:::
+
+## Latihan terkait
+
+[AL-3.7 PTE vs AppSource](/04-al-developer/al-3-advanced/07-pte-vs-appsource/) · [Latihan E3 — UAT planning dan execution](/latihan/expert/e3-uat/).
+
+## Sumber resmi
+
+- [Administration of Business Central Online](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/tenant-admin-center).
+- [Managing Apps in the Admin Center](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/manage-apps).
+- [Object ID Ranges in AL](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-object-ranges).
+
+Dokumentasi diperiksa pada 2 Desember 2026 terhadap dokumentasi Microsoft Learn Business Central 29.x; alur promosi pada tenant langsung belum dieksekusi oleh penulis.

@@ -51,6 +51,10 @@
   --bc-focus-offset: 2px;
   --bc-transition: 150ms ease-out;
   --bc-content-width: 72ch;
+  --bc-touch-target: 44px;
+  --bc-checkbox-size: 20px;
+  --bc-diagram-btn-size: 28px;
+  --bc-diagram-pill-text: 11px;
 }
 
 :root[data-theme='light'], [data-theme='light'] ::backdrop {

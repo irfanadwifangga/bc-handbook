@@ -4,12 +4,12 @@
 
 ---
 
-## Ringkasan status terkini — 2026-12-01
+## Ringkasan status terkini — 2026-12-02
 
-- Konten Fase 5.0–5.9 selesai secara menyeluruh. Track BA, API, seluruh Jalur AL Developer (AL-1, AL-2, AL-3), 20 cheatsheet di folder cheatsheets, 35 latihan/capstone, glosarium, referensi, dan progress tracker telah terpasang dan diaudit tanpa tautan rusak atau kebocoran data rahasia.
-- U1, U2, U3, U4, U5, dan U6 selesai. Font Geist self-hosted aktif, styling kartu/tabs/code block tuntas, landing page direstrukturisasi menjadi 3 seksi utama, dan audit visual penuh U6 lulus pada 652 tes Playwright + spot-check Axe 0 violations (batas: 5 cheatsheet pre-existing >1 halaman A4 dan CLI `lighthouse` belum tersedia).
-- `FlowPlayer`, `BCEcosystemDiagram` (SVG + Panzoom + fullscreen native), dan `ReferenceVideo` sudah tersedia. `public/favicon.svg` sudah dilacak Git. Indeks Expert/latihan/cheatsheet/landing sudah diselaraskan dan ekspektasi 404 Business Analysis yang usang sudah diperbaiki.
-- Verifikasi terakhir: build 142 halaman + Pagefind, 3 tes Bun, 0 tautan internal rusak di seluruh `src/content/docs/` (23.366 tautan internal/anchor valid pada audit Fase 5.9), 0 rahasia kredensial pada diff & konten, dan 141 file konten `.md/.mdx` memiliki metadata `bc_version_verified` 29.x & `last_verified` lengkap. Seluruh fase kurikulum 5.0–5.9 selesai. Tidak ada push/deploy.
+- Konten Fase 5.0–5.9 dan seluruh track Expert selesai secara menyeluruh: Track 3A (BA), Track 3B (API), Track 3D (**Admin & DevOps**), seluruh Jalur AL Developer (AL-1, AL-2, AL-3), **21 cheatsheet** di folder `cheatsheets/` (`#01–#10`, `#12–#22`; `#11` ada di Glosarium), 35 latihan/capstone, glosarium, referensi, dan progress tracker telah terpasang dan diaudit tanpa tautan rusak atau kebocoran data rahasia.
+- U1, U2, U3, U4, U5, dan U6 selesai; seluruh **21/21 cheatsheet** terbukti tercetak **1 halaman A4** (`page.pdf`), `mermaid-loader.js` & token `--bc-*` di `ProgressChecklist.astro`/`BCEcosystemDiagram.astro` diperbaiki tanpa error konsol, dan audit penuh lulus pada **676 tes Playwright** + spot-check Axe **0 violations** (CLI `lighthouse` belum tersedia).
+- `FlowPlayer`, `BCEcosystemDiagram` (SVG + Panzoom + fullscreen native), dan `ReferenceVideo` sudah tersedia. `public/favicon.svg` sudah dilacak Git. Konfigurasi deploy **Vercel** (`astro.config.mjs` dengan `SITE_URL` / `VERCEL_PROJECT_PRODUCTION_URL`, `docs/DEPLOYMENT.md`) serta panduan kompilasi sandbox AL (`docs/AL-SANDBOX-CHECKLIST.md` untuk 36 file `Belum dikompilasi`) sudah tersedia.
+- Verifikasi terakhir: build **149 halaman** + Pagefind, 3 tes Bun, 0 tautan internal/aset rusak di `dist/`, 0 rahasia kredensial/emoji/`⚠️` liar, dan **148 file konten** `.md/.mdx` memiliki metadata `bc_version_verified` 29.x & `last_verified` lengkap. Tidak ada push/deploy otomatis.
 - Log di bawah bersifat historis: kalimat “belum dimulai” atau “menunggu persetujuan” pada entri lama merujuk waktu entri tersebut, bukan status terkini.
 
 ## Fase Pembangunan Situs
@@ -29,6 +29,17 @@
 - [x] **5.9** — Audit: link rusak, `last_verified`, data rahasia, uji mobile
 
 ## Log
+
+### Track Admin & DevOps, Cheatsheet #13, Cetak A4 21/21, Perbaikan Mermaid/Token & Siap Vercel — 2026-12-02
+
+- **Track 3D Admin & DevOps & Cheatsheet #13 (`content-opt`, #53):** Menambahkan `src/content/docs/03-expert/admin-devops/` (`index.md`, `01-admin-center.mdx` s.d. `05-observability-kql.mdx`; `.gitkeep` dihapus) dengan template 7 seksi, `<CheatBox>`, `level: Expert`, `bc_version_verified: "29.x"`, `last_verified: "2026-12-02"`, serta `src/content/docs/cheatsheets/13-ai-agent-safety-checklist.mdx` (`.bc-cheatsheet`, `tableOfContents: false`). Indeks `03-expert/index.md`, `cheatsheets/index.md`, dan `index.mdx` diperbarui ke **21 cheatsheet** (`#11` ada di `/glosarium/`).
+- **Pemadatan cetak A4 (`cheatsheet-print`, #51):** Cheatsheet `#12`, `#19`, `#20`, `#21`, dan `#22` dipadatkan hingga seluruh **21/21 cheatsheet** terbukti tercetak **1 halaman A4**.
+- **Perbaikan Mermaid & token (`tech-fix`, #52):** `src/scripts/mermaid-loader.js` membaca nilai aktual CSS custom property via `getComputedStyle` dengan fallback hex per tema serta `MutationObserver` untuk toggle `data-theme`; `src/styles/custom.css` menambah 4 token komponen (`--bc-touch-target`, `--bc-checkbox-size`, `--bc-diagram-btn-size`, `--bc-diagram-pill-text`, `@media print` tetap utuh); `ProgressChecklist.astro` dan `BCEcosystemDiagram.astro` dibersihkan dari hex/px/`--sl-*` hardcoded.
+- **Konfigurasi Vercel & panduan sandbox (`docs-deploy`, #50):** `astro.config.mjs` mendukung `site` opsional via `SITE_URL` atau fallback `'https://' + VERCEL_PROJECT_PRODUCTION_URL` (lokal tanpa env membiarkan `site` tidak disetel); `docs/DEPLOYMENT.md`, `docs/AL-SANDBOX-CHECKLIST.md` (36 file `Belum dikompilasi`), dan tautan di `docs/DEVELOPMENT.md` ditambahkan.
+- **Penyesuaian E2E (`ui-audit-2`, #49):** `e2e/layout.ui.ts:21` menghapus `/03-expert/admin-devops/` dari daftar route 404.
+- **Verifikasi nyata (`ui-audit-2` #57 & `verifier-2` #58):** `bun test` lulus (`3 pass, 0 fail`); `bun run build` lulus (`149 page(s) built`, Pagefind `149 HTML files`); Playwright E2E + Axe penuh lulus (`676 passed`, `0 failed`); spot-check Axe pada route baru & utama (`0 violations`); cetak PDF A4 `21/21` (`PDF_COUNT=21`, `PDF_NON_ONE=0` di `.codex-tmp/pdfs/`); `148/148` file konten bermetadata lengkap; `0` secret/emoji/`⚠️`/broken internal links; `0` hex/px hardcoded di `src/components/`; `mermaid-loader.js` teruji di Brave via injeksi `.mermaid` + `astro:page-load` & toggle tema (`0` error konsol); `astro.config.mjs` teruji untuk `local_unset`, `SITE_URL`, dan `VERCEL_PROJECT_PRODUCTION_URL`; `git diff --check` exit `0`; port `4323`, `4327`, `4329` bebas.
+- **Batas uji:** belum ada blok Mermaid statis di konten saat ini sehingga verifikasi Mermaid memakai injeksi DOM; 36 file `Belum dikompilasi` tetap memerlukan kompilasi & uji sandbox BC 29.x oleh pemilik (`docs/AL-SANDBOX-CHECKLIST.md`); temuan non-blokir pre-existing pada `ProgressChecklist.astro:9,328` (`totalItems = 35` sementara jumlah checkbox aktual `36`).
+- Commit message: `feat: add admin/devops track, cheatsheet #13, vercel/AL guides, and fix print/mermaid/tokens`
 
 ### Hasil U6, Cheatsheet #08, Sinkronisasi Docs & Verifikasi AL — 2026-12-01
 

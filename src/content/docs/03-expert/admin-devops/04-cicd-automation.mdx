@@ -1,0 +1,81 @@
+---
+title: "3D.4 Otomasi CI/CD: AL-Go for GitHub dan Kontainer"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Expert
+sidebar:
+  order: 4
+---
+
+import CheatBox from '../../../../components/CheatBox.astro';
+import CheatGroup from '../../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Mengotomatiskan kompilasi, pengujian, pemeriksaan kualitas, dan pengiriman ekstensi Business Central menggunakan template AL-Go for GitHub serta memahami peran container sandbox.
+
+## Konsep singkat
+
+**AL-Go for GitHub** adalah kerangka workflow GitHub Actions resmi dari Microsoft untuk mengelola siklus CI/CD ekstensi Business Central. Tersedia dua template utama: **AL-Go-PTE** (untuk Per-Tenant Extension) dan **AL-Go-AppSource** (untuk aplikasi AppSource). Setiap Pull Request memicu kompilasi bersih, validasi *code analyzer*, dan eksekusi *test codeunit* otomatis sebelum kode digabung ke branch utama.
+
+Secara historis, proses build dan container testing di AL-Go banyak memanfaatkan modul PowerShell **BcContainerHelper** untuk memutar container Docker Business Central dan mengelola artefak. Microsoft telah menjadwalkan penghentian ketergantungan `BcContainerHelper` di dalam AL-Go for GitHub pada **1 Oktober 2027**, beriringan dengan peralihan ke skrip aksi native AL-Go. Untuk deployment otomatis ke environment BC Online, AL-Go memakai **AuthContext** terenkripsi yang disimpan di GitHub Secrets, bukan kata sandi di dalam repositori.
+
+## Langkah di BC
+
+1. Buat repositori Git baru dari template resmi `microsoft/AL-Go-PTE` dan pisahkan direktori kode aplikasi (`src/`) dari proyek pengujian (`test/`).
+2. Pastikan `.gitignore` mengecualikan folder `.alpackages/`, berkas biner `*.app`, serta file konfigurasi lokal yang berisi identitas environment seperti `.vscode/launch.json`.
+3. Periksa `app.json` agar properti `runtime`, `application`, `platform`, dan `idRanges` selaras dengan target versi BC 29.x.
+4. Buat string **AuthContext** secara aman di mesin lokal menggunakan `BcContainerHelper` (atau siapkan kredensial Service Principal Entra ID) lalu simpan ke **GitHub Repository/Environment Secrets** dengan nama `AuthContext` atau `<Environment>_AuthContext`.
+5. Aktifkan *branch protection* pada branch utama agar setiap Pull Request wajib lolos job CI (kompilasi, analyzer, dan unit test) sebelum di-merge.
+6. Konfigurasikan *GitHub Environments* dengan persetujuan manual (*required reviewers*) khusus untuk job deployment menuju **Production**, sedangkan deployment ke **Sandbox QA/UAT** dapat dijalankan setelah review PR.
+
+```powershell
+# Membuat AuthContext untuk GitHub Secret AL-Go secara interaktif (device login)
+# Jalankan hanya di terminal lokal aman; jangan pernah commit output ke Git
+New-BcAuthContext -includeDeviceLogin | New-ALGoAuthContext | Set-Clipboard
+```
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Template dan repositori">
+
+- Pakai **AL-Go-PTE** untuk ekstensi per tenant.
+- Abaikan **.alpackages** dan `*.app` di `.gitignore`.
+
+</CheatGroup>
+
+<CheatGroup label="Kontainer dan build">
+
+- Jalankan **CI** kompilasi + test pada tiap PR.
+- **BcContainerHelper** di AL-Go berakhir 1 Okt 2027.
+
+</CheatGroup>
+
+<CheatGroup label="Rahasia dan approval">
+
+- Simpan **AuthContext** di GitHub Secrets terenkripsi.
+- Wajibkan **approval manual** sebelum publish Production.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Menyimpan `AuthContext`, client secret, atau file `.app` hasil kompilasi ke riwayat commit Git, mengizinkan merge tanpa kelulusan test suite, atau mengaktifkan deployment otomatis langsung ke Production tanpa gerbang persetujuan (*environment approval*).
+:::
+
+## Latihan terkait
+
+[AL-3.6 Praktik DevOps dan CI/CD](/04-al-developer/al-3-advanced/06-devops/) · [Latihan AL9 — Pipeline CI/CD AL-Go](/latihan/al/al9-ci-pipeline/).
+
+## Sumber resmi
+
+- [AL-Go for GitHub Overview](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-algo-overview).
+- [microsoft/AL-Go Repository](https://github.com/microsoft/AL-Go).
+- [BcContainerHelper Repository](https://github.com/microsoft/navcontainerhelper).
+
+Dokumentasi diperiksa pada 2 Desember 2026 terhadap panduan AL-Go for GitHub dan Microsoft Learn BC 29.x; pipeline CI/CD belum dijalankan pada tenant atau runner GitHub oleh penulis.
