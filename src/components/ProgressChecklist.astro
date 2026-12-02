@@ -6,7 +6,7 @@
   <div class="bc-tracker-header">
     <div class="bc-tracker-summary">
       <span class="bc-tracker-title">Progres Pembelajaran Anda</span>
-      <span class="bc-tracker-counter" id="bc-overall-counter">0/35 selesai (0%)</span>
+      <span class="bc-tracker-counter" id="bc-overall-counter">0/36 selesai (0%)</span>
     </div>
     <div class="bc-tracker-bar-bg" role="progressbar" aria-label="Progres penyelesaian latihan" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="bc-progress-bar-wrap">
       <div class="bc-tracker-bar-fill" id="bc-overall-fill" style="width: 0%;"></div>
@@ -325,7 +325,6 @@
 <script is:inline>
   (function () {
     const STORAGE_KEY = 'bc_handbook_progress_v1';
-    const totalItems = 35;
 
     function getSavedProgress() {
       try {
@@ -372,7 +371,8 @@
         }
       });
 
-      const pct = Math.round((completedCount / totalItems) * 100);
+      const totalItems = checkboxes.length;
+      const pct = totalItems ? Math.round((completedCount / totalItems) * 100) : 0;
       const overallCounter = document.getElementById('bc-overall-counter');
       const overallFill = document.getElementById('bc-overall-fill');
       const progressWrap = document.getElementById('bc-progress-bar-wrap');

@@ -1,0 +1,83 @@
+---
+title: "5.1 Manufacturing: BOM, Routing, dan Production Order"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Expert
+sidebar:
+  order: 1
+---
+
+import CheatBox from '../../../components/CheatBox.astro';
+import CheatGroup from '../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Memahami struktur master data produksi (**Production BOM**, **Routing**, **Work Center**, **Machine Center**) dan siklus eksekusi **Production Order** beserta prasyarat lisensi **Premium** di Business Central.
+
+## Konsep singkat
+
+Modul **Manufacturing** di Business Central tidak termasuk dalam lisensi Essentials standar. Untuk mengakses fitur produksi penuh, pengguna wajib memiliki lisensi **Dynamics 365 Business Central Premium** dan halaman **Company Information** (tab *User Experience*) harus diatur ke `Experience = Premium`. Pengguna berlisensi Essentials tidak dapat masuk ke company yang memakai pengalaman Premium.
+
+Proses manufaktur bertumpu pada empat elemen utama:
+
+- **Production BOM (Bill of Materials):** Daftar komponen, bahan baku, atau sub-rakitan (*subassembly*) beserta *Quantity Per* untuk menghasilkan satu unit barang jadi. Berbeda dengan **Assembly BOM** yang dipakai untuk perakitan ringan (*kitting*) tanpa penjadwalan kapasitas mesin, Production BOM mendukung proses manufaktur bertahap. Statusnya harus diubah menjadi **Certified** agar bisa dipakai di Production Order.
+- **Work Center & Machine Center:** Unit kapasitas produksi tempat operasi dikerjakan. **Work Center** merepresentasikan kelompok kapasitas (misalnya departemen atau lini perakitan), sedangkan **Machine Center** merepresentasikan mesin/stasiun spesifik di bawah Work Center dengan parameter *setup time*, *run time*, dan kalender kerja (*Shop Calendar*).
+- **Routing:** Urutan langkah operasi (`Operation No.`) dari awal hingga selesai beserta tautan ke Work/Machine Center. Routing mendukung tipe perhitungan **Serial** (berurutan per nomor operasi) maupun **Parallel** (berdasarkan *Next Operation No.*), serta **Routing Link Code** untuk mengikat komponen BOM ke langkah operasi tertentu.
+- **Production Order:** Dokumen kerja produksi yang menggabungkan item induk (`Replenishment System = Prod. Order`), Production BOM, dan Routing. Siklus statusnya bergerak dari **Simulated**, **Planned**, **Firm Planned**, **Released**, hingga **Finished**—tempat konsumsi bahan (*Consumption*) dan hasil produksi (*Output*) diposting menjadi **Item Ledger Entry**, **Capacity Ledger Entry**, dan **Value Entry**.
+
+## Langkah di BC
+
+1. Buka **Company Information** lewat Tell Me (`Alt+Q`) dan periksa bagian **User Experience**. Pastikan field **Experience** bernilai **Premium** di sandbox evaluasi agar menu manufaktur tampil.
+2. Buka **Work Centers** dan **Machine Centers** di company demo **CRONUS** untuk meninjau kalender kapasitas (*Shop Calendar*), biaya per satuan waktu, dan kapasitas harian.
+3. Buka **Production BOMs**, pilih satu BOM barang jadi atau buat baru dalam status **New** / **Under Development**, isi baris tipe **Item** atau sub-**Production BOM** beserta *Quantity Per*, lalu ubah status ke **Certified**.
+4. Buka **Routings**, tinjau baris operasi (`10`, `20`, dst.) yang menunjuk ke Work/Machine Center beserta *Setup Time* dan *Run Time*, lalu pastikan statusnya **Certified**.
+5. Periksa **Item Card** barang jadi pada FastTab **Replenishment**: pastikan `Replenishment System = Prod. Order`, serta *Production BOM No.* dan *Routing No.* sudah terpasang.
+6. Buat atau buka **Released Production Order** (atau jalankan proses konversi dari *Firm Planned Production Order*), gunakan **Refresh Production Order** untuk menarik komponen dan rute operasi, lalu catat pemakaian bahan dan hasil output melalui **Production Journal** sebelum menjalankan **Change Status > Finished**.
+
+:::caution[Verifikasi sandbox]
+Jika menu *Production BOMs*, *Routings*, atau *Production Orders* tidak muncul di sandbox **CRONUS**, periksa apakah lingkungan uji memakai lisensi evaluasi/Premium dan field **Experience** di **Company Information** sudah disetel ke **Premium**. Verifikasi juga metode costing item (*FIFO*, *Standard*, *Average*) sebelum menilai selisih **Value Entry** setelah order berstatus **Finished**.
+:::
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Lisensi dan pengalaman">
+
+- Wajib lisensi **Premium** (bukan Essentials).
+- Setel **Experience = Premium** di Company Information.
+
+</CheatGroup>
+
+<CheatGroup label="Master data produksi">
+
+- **Production BOM** dan **Routing** wajib berstatus **Certified**.
+- **Work/Machine Center** menyimpan kapasitas dan waktu operasi.
+
+</CheatGroup>
+
+<CheatGroup label="Eksekusi Production Order">
+
+- Pilih **Prod. Order** di *Replenishment System* Item Card.
+- Posting **Consumption** dan **Output** lalu ubah ke **Finished**.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Membiarkan **Production BOM** atau **Routing** tetap berstatus *New*/*Under Development* sehingga gagal ditarik ke Production Order, menyamakan **Assembly Order** dengan **Production Order**, atau mengubah *Experience* ke Premium di environment aktif tanpa mengecek kepemilikan lisensi Premium seluruh pengguna.
+:::
+
+## Latihan terkait
+
+[2.2 Posting Groups dan VAT](/02-intermediate/02-posting-groups/) · [Cheatsheet Ledger Entries Map](/cheatsheets/03-ledger-entries-map/) · [Cheatsheet Posting Groups Matrix](/cheatsheets/04-posting-groups-matrix/).
+
+## Sumber resmi
+
+- [Manufacturing Overview](https://learn.microsoft.com/en-us/dynamics365/business-central/production-manage-manufacturing).
+- [Create Production BOMs](https://learn.microsoft.com/en-us/dynamics365/business-central/production-how-to-create-production-boms).
+
+Dokumentasi diperiksa pada 2 Desember 2026 terhadap panduan Microsoft Learn Business Central 29.x; pengujian order produksi langsung bergantung pada status lisensi Premium di sandbox masing-masing.

@@ -67,7 +67,6 @@ Cheatsheet harian (Fase 5.3) → Level 1 Basic (5.4) → Business Analysis (5.6)
 
 ## Yang TIDAK perlu dikerjakan kecuali diminta
 
-- Track opsional: Admin/DevOps (3D), AI/Agents/MCP.
-- Modul opsional: Manufacturing, Warehouse, Service, Projects, Cost Accounting.
+- Penambahan modul opsional baru di luar cakupan yang sudah tersedia pada `03-expert/admin-devops/` dan `05-modul-opsional/` (Manufacturing, Warehouse, Service, Projects, Cost Accounting & Consolidation, Lokalisasi Indonesia, serta AI/Agents/MCP).
 - Deploy ke production.
 - Konten dalam bahasa Inggris (semua konten ditulis dalam bahasa Indonesia).

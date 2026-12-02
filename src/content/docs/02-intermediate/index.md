@@ -7,7 +7,7 @@ sidebar:
 level: Intermediate
 ---
 
-Enam belas modul konfigurasi dan otomasi tersedia. Selesaikan [Basic](/01-basic/) sebelum mengubah setup pada salinan CRONUS di sandbox.
+Tujuh belas modul konfigurasi dan otomasi tersedia. Selesaikan [Basic](/01-basic/) sebelum mengubah setup pada salinan CRONUS di sandbox.
 
 1. [2.1 Setup inti](./01-setup-inti/)
 2. [2.2 Posting Groups dan VAT](./02-posting-groups/)
@@ -25,8 +25,9 @@ Enam belas modul konfigurasi dan otomasi tersedia. Selesaikan [Basic](/01-basic/
 14. [2.14 Job Queue dan proses latar belakang](./14-job-queue/)
 15. [2.15 Audit dan tata kelola data](./15-audit-governance/)
 16. [2.16 Assisted Setup dan Manual Setup](./16-assisted-manual-setup/)
+17. [2.17 Penagihan dan arus kas](./17-penagihan-arus-kas/)
 
-Gunakan [cheatsheet Configuration Worksheet](/cheatsheets/14-configuration-worksheet/) dan [M1–M10](/latihan/intermediate/) untuk praktik terarah. Modul 2.17 serta praktik Intercompany tetap opsional dan belum ditulis.
+Gunakan [cheatsheet Configuration Worksheet](/cheatsheets/14-configuration-worksheet/) dan [M1–M10](/latihan/intermediate/) untuk praktik terarah. Materi Intercompany dan Consolidation tersedia di [Modul Opsional](/05-modul-opsional/05-cost-accounting-consolidation/).
 
 ## Gate Level 2
 

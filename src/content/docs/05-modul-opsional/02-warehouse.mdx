@@ -1,0 +1,85 @@
+---
+title: "5.2 Warehouse Management: Location, Bin, dan Directed Put-away & Pick"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Expert
+sidebar:
+  order: 2
+---
+
+import CheatBox from '../../../components/CheatBox.astro';
+import CheatGroup from '../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Membedakan tingkat kompleksitas konfigurasi gudang pada **Location Card** serta memahami alur **Warehouse Receipt**, **Put-away**, **Pick**, dan **Warehouse Shipment** pada gudang berbasis **Bin** dan **Directed Put-away and Pick**.
+
+## Konsep singkat
+
+Business Central membagi pengelolaan gudang (*Warehouse Management*) menjadi tiga tingkat kompleksitas berdasarkan flag di **Location Card**:
+
+- **Tanpa aktivitas gudang khusus:** Stok masuk/keluar diposting langsung dari Purchase/Sales Order atau Item Journal; pemakaian bin bersifat opsional (`Bin Mandatory`).
+- **Basic Warehousing (per dokumen):** Mengaktifkan sebagian flag seperti *Require Receive*, *Require Shipment*, *Require Put-away*, atau *Require Pick* memakai **Inventory Put-away** / **Inventory Pick** tanpa sistem zona/ranking penuh.
+- **Advanced Warehousing (Directed Put-away and Pick):** Mengaktifkan **Directed Put-away and Pick** di Location Card otomatis menyalakan *Require Receive*, *Require Put-away*, *Require Shipment*, *Require Pick*, dan *Bin Mandatory*. Sistem menghitung penempatan (*put-away*) serta pengambilan (*pick*) paling optimal memakai **Zones**, **Bin Types** (`RECEIVE`, `SHIP`, `PUT-AWAY`, `PICK`/`PUTPICK`, `QC`), **Bin Ranking**, kapasitas kubikasi/berat, dan dimensi item.
+
+Pada gudang lanjutan, pemisahan antara **dokumen transaksi fisik gudang** dan **posting finansial/stok** sangat tegas:
+
+- **Posting Warehouse Receipt / Warehouse Shipment** mencatat **Item Ledger Entry** dan memperbarui persediaan pada lokasi tersebut (barang masuk ke *Receive bin* atau keluar dari *Ship bin*).
+- **Registering Warehouse Put-away / Warehouse Pick** hanya memindahkan stok antar-bin internal melalui **Warehouse Entries** tanpa mengubah nilai buku besar (*G/L*) atau jumlah total lokasi.
+
+## Langkah di BC
+
+1. Buka **Locations** lewat Tell Me (`Alt+Q`), lalu bandingkan konfigurasi location sederhana dengan location lanjutan (di **CRONUS** biasanya tersedia lokasi khusus seperti `WHITE` untuk Directed Put-away and Pick).
+2. Buka **Warehouse Employees** dan pastikan akun pengguna kamu terdaftar pada kode location yang akan diuji (tanpa entri ini, dokumen gudang tidak dapat diproses).
+3. Untuk alur masuk (**Inbound**): buat dan **Release** Purchase Order ke location gudang lanjutan, jalankan **Create Warehouse Receipt**, isi kuantitas diterima, lalu jalankan **Post Receipt**.
+4. Lanjutkan dengan membuka **Warehouse Put-aways** (atau menarik baris dari **Put-away Worksheets** via *Get Warehouse Documents*), periksa saran **Bin Code** tujuan berdasarkan aturan *Bin Type* dan *Bin Ranking*, lalu klik **Register Put-away**.
+5. Untuk alur keluar (**Outbound**): buat dan **Release** Sales Order ke location yang sama, jalankan **Create Warehouse Shipment**, pilih **Create Pick** untuk membentuk **Warehouse Pick**, daftarkan pengambilan via **Register Pick**, lalu kembali ke **Warehouse Shipment** untuk menjalankan **Post Shipment**.
+6. Jika terdapat selisih fisik antar-bin, periksa **Adjustment Bin Code** di FastTab **Bins** pada Location Card dan tinjau **Warehouse Entries** untuk rekonsiliasi saldo bin vs Item Ledger.
+
+:::caution[Verifikasi sandbox]
+Pengaturan flag gudang pada **Location Card** (seperti *Bin Mandatory* atau *Directed Put-away and Pick*) tidak dapat diubah bebas jika location tersebut sudah memiliki **Item Ledger Entries**. Uji pada location baru atau location khusus di sandbox **CRONUS**, dan pastikan user kamu sudah ditambahkan ke **Warehouse Employees**.
+:::
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Konfigurasi Location">
+
+- **Directed Put-away and Pick** mengaktifkan seluruh alur WMS.
+- Daftarkan user di **Warehouse Employees** sebelum uji dokumen.
+
+</CheatGroup>
+
+<CheatGroup label="Alur inbound dan outbound">
+
+- Inbound: **Warehouse Receipt** (Post) → **Warehouse Put-away** (Register).
+- Outbound: **Warehouse Shipment** → **Warehouse Pick** (Register) → Post Shipment.
+
+</CheatGroup>
+
+<CheatGroup label="Bin dan dampak ledger">
+
+- **Bin Types** (`RECEIVE`, `SHIP`, `PUT-AWAY`, `PICK`) mengatur rute internal.
+- Register Put-away/Pick membuat **Warehouse Entries**, bukan G/L Entry.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Mencoba menyalakan atau mematikan *Directed Put-away and Pick* pada location yang sudah bertransaksi, lupa mendaftarkan akun di **Warehouse Employees**, atau mengira tombol **Register Pick/Put-away** sudah sekaligus memposting pengiriman/penerimaan ke **Item Ledger Entry**.
+:::
+
+## Latihan terkait
+
+[Cheatsheet Alur Dokumen](/cheatsheets/02-alur-dokumen/) · [Cheatsheet Ledger Entries Map](/cheatsheets/03-ledger-entries-map/).
+
+## Sumber resmi
+
+- [Warehouse Management](https://learn.microsoft.com/en-us/dynamics365/business-central/warehouse-manage-warehouse).
+- [Set Up Directed Put-away and Pick](https://learn.microsoft.com/en-us/dynamics365/business-central/warehouse-how-to-set-up-directed-put-away-and-pick).
+
+Dokumentasi diperiksa pada 2 Desember 2026 terhadap panduan Microsoft Learn Business Central 29.x; nama location demo dan kode bin spesifik bergantung pada dataset CRONUS di sandbox.

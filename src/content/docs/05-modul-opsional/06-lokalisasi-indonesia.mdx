@@ -1,0 +1,83 @@
+---
+title: "5.6 Lokalisasi Indonesia di Atas W1"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Expert
+sidebar:
+  order: 6
+---
+
+import CheatBox from '../../../components/CheatBox.astro';
+import CheatGroup from '../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Memahami model lokalisasi mitra di atas versi **International (W1)** untuk Indonesia (**PPN**, **e-Faktur / Coretax**, **PPh**) serta menyusun daftar pemeriksaan teknis sebelum implementasi atau migrasi.
+
+## Konsep singkat
+
+Berdasarkan panduan resmi ketersediaan regional Microsoft (*Country/Regional Availability*), **Indonesia tidak memiliki paket lokalisasi bawaan dari Microsoft**. Environment Business Central untuk Indonesia dibangun di atas versi dasar **International (W1)**, lalu dilengkapi **aplikasi lokalisasi buatan mitra/ISV** yang dipasang melalui **Microsoft Marketplace (AppSource)** atau *Per-Tenant Extension (PTE)*.
+
+Karena tidak ada satu standar objek tunggal dari Microsoft untuk pajak Indonesia, cakupan kepatuhan berikut ditangani oleh aplikasi lokalisasi mitra di atas W1:
+
+- **PPN (VAT Indonesia):** Pemetaan tarif PPN, kode transaksi faktur pajak (misalnya 010–090), pemisahan PPN Masukan/Keluaran, penanganan DPP nilai lain, nota retur pajak, serta pembuatan berkas ekspor atau integrasi ke sistem **e-Faktur / Coretax DJP**.
+- **PPh (Withholding Tax):** Pemotongan pajak penghasilan (seperti PPh 21, PPh 22, PPh 23, dan PPh Pasal 4 ayat 2) saat pencatatan faktur pembelian/penjualan atau saat pelunasan pembayaran, lengkap dengan akun utang PPh dan nomor bukti potong.
+- **Kurs Pajak (KMK) vs Kurs Komersial:** Banyak bisnis di Indonesia membutuhkan pemisahan antara kurs transaksi/BI untuk pencatatan akuntansi komersial dan **Kurs Pajak KMK** untuk menghitung nilai PPN dalam Rupiah pada faktur bermata uang asing.
+- **Paket Bahasa & Format Laporan:** Dukungan antarmuka/terjemahan bahasa Indonesia serta tata letak dokumen lokal (Faktur Pajak, Bukti Potong, dan laporan keuangan sesuai kebutuhan entitas).
+
+## Langkah di BC
+
+1. Periksa versi dasar environment melalui halaman **Extension Management** atau **Admin Center**: pastikan basis aplikasi adalah **W1** dan catat daftar lengkap ekstensi lokalisasi mitra (ISV/PTE) beserta versinya.
+2. Buka dokumentasi resmi milik partner lokalisasi yang terpasang di tenant kamu; cocokkan nama halaman setup pajak partner (jangan menebak nama field dari tutorial umum W1).
+3. Verifikasi **VAT Posting Setup** dan konfigurasi **PPN** partner: cek pembulatan PPN, pemetaan kode transaksi faktur pajak, penanganan uang muka (*prepayment*), serta skema berkas ekspor **e-Faktur / Coretax** pada sandbox **CRONUS**.
+4. Verifikasi konfigurasi **Withholding Tax (PPh)** dari aplikasi partner: pastikan kapan pemotongan terjadi (*Invoice* vs *Payment*), bagaimana perhitungan *gross-up* atau *deduct*, dan apakah akun G/L PPh sudah terhubung benar.
+5. Jika perusahaan bertransaksi valuta asing (USD, SGD, dll.), periksa mekanisme pemisahan **Exchange Rates** komersial dan **Kurs Pajak KMK** yang disediakan ekstensi mitra sebelum melakukan migrasi saldo terbuka (*open AR/AP*).
+6. Sebelum *go-live* atau migrasi versi, jalankan uji **Gap-Fit** terhadap regulasi pajak terbaru serta pastikan vendor aplikasi lokalisasi memiliki SLA pembaruan setiap rilis **Major/Minor Wave** Business Central.
+
+:::caution[Verifikasi sandbox]
+Seluruh nama halaman, field, perhitungan PPN/PPh, pemisahan Kurs Pajak KMK, dan format ekspor **e-Faktur / Coretax** bergantung sepenuhnya pada **aplikasi lokalisasi mitra** yang dipilih. Jangan menggunakan konfigurasi **VAT Posting Setup** bawaan W1 saja untuk pelaporan pajak resmi Indonesia tanpa validasi konsultan pajak dan uji sandbox.
+:::
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Model lokalisasi Indonesia">
+
+- Basis tenant memakai versi **International (W1)**.
+- Kepatuhan lokal disediakan oleh **app mitra** (AppSource / PTE).
+
+</CheatGroup>
+
+<CheatGroup label="Cakupan pajak utama">
+
+- **PPN & e-Faktur/Coretax:** kode faktur, pembulatan, nota retur.
+- **PPh (WHT):** pemicu potong (Invoice vs Payment) & akun utang.
+
+</CheatGroup>
+
+<CheatGroup label="Cek pra-implementasi">
+
+- Pisahkan **Kurs Komersial** vs **Kurs Pajak KMK** untuk valas.
+- Pastikan komitmen **upgrade compatibility** tiap wave BC.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Menganggap fitur **VAT** standar W1 sudah otomatis menghasilkan berkas **e-Faktur / Coretax** dan potongan **PPh**, memasang aplikasi lokalisasi mitra tanpa memeriksa kompatibilitasnya saat upgrade wave BC 29.x, atau menggabungkan kurs akuntansi dan Kurs Pajak KMK pada satu tabel kurs tanpa pengujian selisih pajak.
+:::
+
+## Latihan terkait
+
+[2.2 Posting Groups dan VAT](/02-intermediate/02-posting-groups/) · [Track Business Analysis](/03-expert/business-analysis/) · [Cheatsheet Gap-Fit Analysis](/cheatsheets/15-gap-fit-analysis/).
+
+## Sumber resmi
+
+- [Country/Regional Availability and Supported Languages](https://learn.microsoft.com/en-us/dynamics365/business-central/about-regional-availability).
+- [Set Up Value-Added Tax (VAT)](https://learn.microsoft.com/en-us/dynamics365/business-central/finance-setup-vat).
+
+Dokumentasi diperiksa pada 2 Desember 2026 terhadap panduan Microsoft Learn Business Central 29.x; detail implementasi PPN, e-Faktur/Coretax, dan PPh wajib mengikuti dokumentasi aplikasi mitra yang digunakan di tenant.

@@ -1,7 +1,7 @@
 ---
 title: "M9 — Configuration Worksheet"
 bc_version_verified: "29.x"
-last_verified: "2026-11-18"
+last_verified: "2026-12-02"
 level: Intermediate
 sidebar:
   order: 9
@@ -11,7 +11,7 @@ sidebar:
 
 ## Prasyarat
 
-Baca [modul terkait](/02-intermediate/08-rapidstart/). CRONUS sumber dan company tujuan baru di sandbox, versi/schema/extensions sesuai, akses langsung tabel yang diperlukan serta data demo. Pembimbing menyiapkan dependensi baseline; paket kecil ini bukan konfigurasi penuh company.
+Baca [modul terkait](/02-intermediate/08-rapidstart/) dan [cheatsheet Configuration Worksheet (#14)](/cheatsheets/14-configuration-worksheet/) untuk peta urutan setup prasyarat Layer 1–4 (*Parent → Child*) sebelum menyiapkan paket master data. CRONUS sumber dan company tujuan baru di sandbox, versi/schema/extensions sesuai, akses langsung tabel yang diperlukan serta data demo. Pembimbing menyiapkan dependensi baseline; paket kecil ini bukan konfigurasi penuh company.
 
 ## Langkah
 

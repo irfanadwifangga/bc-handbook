@@ -6,88 +6,37 @@ sidebar:
   order: 0
 ---
 
-Dua puluh satu cheatsheet tersedia (#01–#10, #12–#13, dan #14–#22): delapan ringkasan harian (termasuk nomor objek penting), API/OData, AL (dasar & lanjutan), Release & Upgrade, AI/Agent Safety Checklist, RapidStart, Gap-Fit, Process Mapping, serta 6 cheatsheet spesifik AL Developer (#17–#22). Padanan butir #11 (Glosarium ID ↔ EN) tersedia di halaman [Glosarium](/glosarium/). Gunakan contoh hanya di sandbox CRONUS; verifikasi sandbox tetap diperlukan untuk kode AL, signature event, dan nomor objek lokal.
+Dua puluh satu cheatsheet disusun dalam empat kategori: **Operasional & Setup**, **Business Analysis & Rilis**, **Integrasi & API**, serta **AL Developer** (#01–#10, #12–#22). Padanan butir #11 (Glosarium ID ↔ EN) tersedia di halaman [Glosarium](/glosarium/). Gunakan contoh hanya di sandbox CRONUS; verifikasi sandbox tetap diperlukan untuk kode AL, signature event, dan nomor objek lokal.
 
-## Navigasi & shortcut
+## Operasional & Setup
 
-[Buka cheatsheet](./01-navigasi-shortcut/).
+- [Navigasi & Shortcut](./01-navigasi-shortcut/) — shortcut Windows (`Alt+Q`, `Ctrl+Alt+F1`, `Ctrl+O`), filter, personalisasi, dan Excel.
+- [Alur Dokumen](./02-alur-dokumen/) — tahapan Quote → Order → Ship/Receive → Invoice, retur, dan apply pembayaran.
+- [Ledger Entries Map](./03-ledger-entries-map/) — pemetaan pertanyaan bisnis ke G/L, subledger, Item/Value, Bank, dan FA Ledger.
+- [Posting Groups Matrix](./04-posting-groups-matrix/) — kombinasi General, VAT, Customer/Vendor, Inventory, dan Bank Posting Groups.
+- [Setup Checklist](./06-setup-checklist/) — urutan kerja awal company demo dari konteks hingga uji transaksi.
+- [Configuration Worksheet / RapidStart](./14-configuration-worksheet/) — alur inisialisasi company baru; latihan terkait [M9](/latihan/intermediate/m9-rapidstart/).
+- [Pre-Posting Checklist](./07-pre-posting-checklist/) — sepuluh titik pemeriksaan transaksi sebelum melakukan Post dan Preview Posting.
+- [Troubleshooting Error Umum](./05-troubleshooting-error/) — pola gejala error posting, dimension, No. Series, permission, hingga HTTP 401/403.
+- [Nomor Objek Penting](./08-nomor-objek-penting/) — daftar ID tabel master, dokumen, ledger, dan codeunit posting standar BC.
 
-## Alur dokumen
+## Business Analysis & Rilis
 
-[Buka cheatsheet](./02-alur-dokumen/).
+- [Process Mapping](./16-process-mapping/) — elemen flowchart/swimlane, as-is/to-be, dan contoh Order-to-Cash; latihan [E1](/latihan/expert/e1-process-mapping/).
+- [Gap-Fit Analysis Template](./15-gap-fit-analysis/) — delapan kolom matriks, status hipotesis, dan review solusi; latihan [E2](/latihan/expert/e2-gap-fit/).
+- [Release & Upgrade Checklist](./12-release-upgrade-checklist/) — checklist upgrade Wave 1/2, fitur mandatory, dan uji kompatibilitas.
+- [AI/Agent Safety Checklist](./13-ai-agent-safety-checklist/) — checklist human review, permission minimal, audit log, Copilot Credits, privasi data, dan evaluasi akurasi agen BC 29.x.
 
-## Ledger entries map
+## Integrasi & API
 
-[Buka cheatsheet](./03-ledger-entries-map/).
+- [API & OData](./09-api-odata/) — endpoint, query, ETag, retry, dan posting; praktik [E4–E6](/latihan/expert/).
+- [AL untuk Integrasi](./10-al/) — ringkasan extension/API, status Belum dikompilasi; contoh entity demo pada [modul 3B.6](/03-expert/integrasi-api/06-custom-api/).
 
-## Posting groups matrix
+## AL Developer
 
-[Buka cheatsheet](./04-posting-groups-matrix/).
-
-## Troubleshooting error umum
-
-[Buka cheatsheet](./05-troubleshooting-error/).
-
-## Setup checklist
-
-[Buka cheatsheet](./06-setup-checklist/).
-
-## Pre-posting checklist
-
-[Buka cheatsheet](./07-pre-posting-checklist/).
-
-## Nomor objek penting
-
-[Buka cheatsheet](./08-nomor-objek-penting/) — daftar ID tabel master, dokumen, ledger, dan codeunit posting standar BC.
-
-## API & OData
-
-[Buka cheatsheet](./09-api-odata/) — endpoint, query, ETag, retry dan posting; praktik [E4–E6](/latihan/expert/).
-
-## AL untuk integrasi
-
-[Buka cheatsheet](./10-al/) — ringkasan extension/API, status Belum dikompilasi; contoh entity demo pada [modul 3B.6](/03-expert/integrasi-api/06-custom-api/).
-
-## Release & Upgrade Checklist
-
-[Buka cheatsheet](./12-release-upgrade-checklist/) — checklist upgrade wave 1/2, fitur mandatory, dan uji kompatibilitas.
-
-## AI/Agent Safety Checklist
-
-[Buka cheatsheet](./13-ai-agent-safety-checklist/) — checklist human review, permission minimal, audit log, Copilot Credits, privasi data, dan evaluasi akurasi agen BC 29.x.
-
-## Configuration Worksheet / RapidStart
-
-[Buka cheatsheet](./14-configuration-worksheet/) — alur inisialisasi company baru; latihan terkait [M9](/latihan/intermediate/m9-rapidstart/).
-
-## Gap-Fit Analysis Template
-
-[Buka cheatsheet](./15-gap-fit-analysis/) — delapan kolom matriks, status hipotesis dan review solusi; latihan [E2](/latihan/expert/e2-gap-fit/).
-
-## Process Mapping
-
-[Buka cheatsheet](./16-process-mapping/) — elemen flowchart/swimlane, as-is/to-be dan contoh Order-to-Cash; latihan [E1](/latihan/expert/e1-process-mapping/).
-
-## AL Project dan app.json
-
-[Buka cheatsheet](./17-al-project/) — manifest, target runtime dan siklus kerja sandbox.
-
-## AL Sintaks dan tipe data
-
-[Buka cheatsheet](./18-al-syntax/) — tipe, scope, kontrol alur dan validasi; snippet belum dikompilasi.
-
-## AL Record & Filter
-
-[Buka cheatsheet](./19-al-record-filter/) — Get/Find, SetRange/SetFilter, CalcFields, dan SetLoadFields.
-
-## AL Event & Pola Ekstensi
-
-[Buka cheatsheet](./20-al-event-pola/) — kerangka EventSubscriber, IsHandled, dan ErrorInfo.
-
-## AL Testing & Debugging
-
-[Buka cheatsheet](./21-al-testing-debugging/) — test codeunit, handler, dan query telemetri KQL.
-
-## AL Upgrade & Release Checklist
-
-[Buka cheatsheet](./22-al-upgrade-release/) — Install/Upgrade codeunit, ObsoleteState, dan verifikasi wave.
+- [AL Project & app.json](./17-al-project/) — manifest, target runtime, dan siklus kerja sandbox.
+- [AL Sintaks & Tipe Data](./18-al-syntax/) — tipe, scope, kontrol alur, dan validasi; snippet belum dikompilasi.
+- [AL Record & Filter](./19-al-record-filter/) — Get/Find, SetRange/SetFilter, CalcFields, dan SetLoadFields.
+- [AL Event & Pola Ekstensi](./20-al-event-pola/) — kerangka EventSubscriber, IsHandled, dan ErrorInfo.
+- [AL Testing & Debugging](./21-al-testing-debugging/) — test codeunit, handler, dan query telemetri KQL.
+- [AL Upgrade & Release](./22-al-upgrade-release/) — Install/Upgrade codeunit, ObsoleteState, dan verifikasi wave.

@@ -1,0 +1,83 @@
+---
+title: "5.4 Projects (Jobs): Task, Planning Lines, dan WIP"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Expert
+sidebar:
+  order: 4
+---
+
+import CheatBox from '../../../components/CheatBox.astro';
+import CheatGroup from '../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Mengelola proyek berbasis anggaran, realisasi biaya/jam kerja, penagihan bertahap, serta pengakuan pendapatan dan biaya berjalan melalui **WIP (Work in Process)** di Business Central.
+
+## Konsep singkat
+
+Pada versi terbaru Business Central, modul yang sebelumnya bernama **Jobs** kini tampil sebagai **Projects** (namun pada nama objek internal, tabel, API, maupun beberapa ekstensi masih sering muncul istilah `Job`, seperti *Job Task* atau *Job Planning Lines*).
+
+Struktur pengelolaan proyek berdiri di atas tiga lapisan:
+
+- **Project Task Lines (WBS):** Memecah proyek menjadi struktur hierarki serupa bagan akun proyek menggunakan tipe baris **Heading**, **Begin-Total**, **Posting**, **End-Total**, dan **WIP-Total**. Baris *Posting* menampung transaksi biaya dan tagihan, sedangkan *WIP-Total* mengelompokkan rentang tugas untuk perhitungan WIP.
+- **Project Planning Lines:** Merinci anggaran, jadwal, dan rencana penagihan di bawah tiap task untuk tipe **Resource** (jam kerja/mesin), **Item**, maupun **G/L Account**. Tiap baris ditandai sebagai **Schedule** (anggaran/pemakaian internal), **Contract** (dapat ditagihkan ke pelanggan), atau **Both Schedule and Contract**.
+- **Usage & WIP Recognition:** Pemakaian aktual dicatat lewat **Project Journal** (atau disinkronkan dari *Time Sheet* dan *Purchase Invoice*), sementara tagihan dibuat langsung dari baris *Contract* ke **Sales Invoice**. Karena proyek sering melampaui satu periode akuntansi, Business Central menyediakan lima metode **WIP**: *Cost Value*, *Cost of Sales*, *Sales Value*, *Percentage of Completion*, dan *Completed Contract*. Proses **Calculate WIP** dipisahkan dari **Post WIP to G/L** agar manajer keuangan dapat meninjau log peringatan terlebih dahulu sebelum menjurnal ke buku besar.
+
+## Langkah di BC
+
+1. Buka **Projects** lewat Tell Me (`Alt+Q`), pilih salah satu proyek demo di **CRONUS**, dan periksa **Project Card** (pelanggan *Bill-to*, **WIP Method**, serta **Project Posting Group**).
+2. Tinjau subpage **Project Tasks** untuk melihat struktur *Begin-Total* → *Posting* → *End-Total* dan pastikan baris *WIP-Total* menutup rentang tugas dengan benar.
+3. Dari baris tugas bertipe *Posting*, buka **Project Planning Lines** dan bedakan baris berjenis **Schedule**, **Contract**, dan **Both Schedule and Contract**.
+4. Catat realisasi biaya atau jam kerja demo melalui **Project Journal**, lalu buat draf tagihan pelanggan dari planning line bertipe *Contract* (*Create Sales Invoice*).
+5. Jalankan batch job **Project Calculate WIP** pada Project Card untuk melihat kalkulasi pengakuan biaya/pendapatan berjalan serta pesan peringatan tanpa langsung memposting ke G/L.
+6. Setelah angka dan peringatan diverifikasi, jalankan **Project Post WIP to G/L** lalu cocokkan hasilnya lewat laporan **Project WIP to G/L Reconciliation**.
+
+:::caution[Verifikasi sandbox]
+Pemilihan **WIP Method** (*Percentage of Completion*, *Completed Contract*, dll.) dan akun penampung WIP di **Project Posting Group** harus disepakati bersama tim akuntansi agar selaras dengan kebijakan pengakuan pendapatan perusahaan (misalnya PSAK terkait kontrak konstruksi/jasa). Periksa pula apakah ekstensi lokal masih memakai label `Job` atau sudah `Project`.
+:::
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Struktur WBS proyek">
+
+- **Project** (dulu *Jobs*) masih memakai istilah `Job` di API/objek.
+- Hanya baris tugas bertipe **Posting** yang bisa diisi transaksi.
+
+</CheatGroup>
+
+<CheatGroup label="Planning Lines">
+
+- **Schedule** untuk anggaran; **Contract** untuk penagihan.
+- Pilih **Both Schedule and Contract** jika keduanya sama.
+
+</CheatGroup>
+
+<CheatGroup label="WIP dan rekonsiliasi">
+
+- Pisahkan **Calculate WIP** (preview) dan **Post WIP to G/L**.
+- Cocokkan hasil dengan laporan **Project WIP to G/L Reconciliation**.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Menandai seluruh *Project Planning Lines* sebagai **Schedule** saja lalu bingung mengapa baris tersebut tidak bisa ditarik ke *Sales Invoice*, memposting **WIP to G/L** tanpa memeriksa peringatan di *Calculate WIP*, atau gagal menutup pasangan *Begin-Total* / *End-Total* pada struktur task.
+:::
+
+## Latihan terkait
+
+[2.3 Dimensions](/02-intermediate/03-dimensions/) · [Cheatsheet Ledger Entries Map](/cheatsheets/03-ledger-entries-map/).
+
+## Sumber resmi
+
+- [Project Management in Business Central](https://learn.microsoft.com/en-us/dynamics365/business-central/projects-manage-projects).
+- [WIP Methods for Calculating and Recording Project Progress](https://learn.microsoft.com/en-us/dynamics365/business-central/projects-how-understand-wip).
+- [Walkthrough: Calculating Work in Process for a Project](https://learn.microsoft.com/en-us/dynamics365/business-central/walkthrough-calculating-work-in-process-for-a-job).
+
+Dokumentasi diperiksa pada 2 Desember 2026 terhadap panduan Microsoft Learn Business Central 29.x; metode WIP pada modul ini bersifat edukatif dan harus dikonfirmasi terhadap kebijakan akuntansi perusahaan.

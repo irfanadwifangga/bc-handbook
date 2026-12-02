@@ -1,0 +1,82 @@
+---
+title: "5.3 Service Management: Service Item, Order, Contract, dan Dispatch"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Expert
+sidebar:
+  order: 3
+---
+
+import CheatBox from '../../../components/CheatBox.astro';
+import CheatGroup from '../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Memahami alur purna jual dan pemeliharaan di Business Central mencakup **Service Item**, **Service Order**, **Service Contract**, dan penugasan teknisi lewat **Dispatch Board** beserta kebutuhan lisensi **Premium**.
+
+## Konsep singkat
+
+Seperti modul Manufacturing, fitur **Service Management** bawaan Business Central membutuhkan lisensi **Dynamics 365 Business Central Premium** dan pengaturan `Experience = Premium` di **Company Information**.
+
+Modul ini berfokus pada pengelolaan perbaikan, garansi, pemeliharaan terjadwal, serta penjadwalan teknisi lapangan:
+
+- **Service Items:** Catatan peralatan atau mesin milik pelanggan yang dipantau riwayat servisnya (termasuk *Serial No.*, masa garansi suku cadang/tenaga kerja, *Service Item Group*, dan daftar komponen). Service Item dapat dibuat manual, langsung dari **Service Order/Quote**, atau otomatis saat item bernomor seri dikirim lewat **Posted Sales Shipment** bila *Service Item Group* mengaktifkan *Create Service Item*.
+- **Service Orders:** Dokumen operasional untuk menangani permintaan servis (dibuat manual, dari **Service Quote**, atau otomatis dari kontrak). Di dalamnya dicatat baris Service Item, **Fault/Resolution Codes**, pemakaian suku cadang (*Item*), jam kerja teknisi (*Resource*), hingga posting **Service Invoice** / **Credit Memo**.
+- **Service Contracts:** Perjanjian pemeliharaan berulang yang menetapkan *response time*, cakupan Service Item, tarif berkala, dan jadwal penagihan. Kontrak dapat dimulai dari **Service Contract Quote** (*Make Contract*) atau **Service Contract Template**, lalu wajib melalui aksi **Sign Contract** dan **Lock Contract** agar bisa menghasilkan tagihan berkala dan order pemeliharaan otomatis.
+- **Dispatching & Resource Allocation:** Penugasan teknisi atau kelompok sumber daya (*Resource Groups*) melalui **Dispatch Board** berdasarkan keahlian (*Skill Codes*), zona servis (*Service Zones*), prioritas, dan target *response date*.
+
+## Langkah di BC
+
+1. Verifikasi di **Company Information** bahwa **Experience** disetel ke **Premium** pada sandbox **CRONUS** sehingga menu *Service Management* tersedia.
+2. Buka **Service Item Groups** dan **Service Items** lewat Tell Me (`Alt+Q`); tinjau satu contoh *Service Item Card* beserta *Customer No.*, *Serial No.*, tanggal garansi, dan daftar komponen (*Service Item Component List*).
+3. Buat atau buka **Service Order**, pilih pelanggan dan Service Item yang akan diperbaiki, lalu buka **Service Item Worksheet** untuk mencatat suku cadang dan jam kerja teknisi (*Resource*).
+4. Buka **Dispatch Board** untuk meninjau daftar Service Order terbuka, status prioritas, dan alokasi teknisi ke masing-masing tugas servis.
+5. Buka **Service Contracts**, buat kontrak baru dari **Service Contract Template** (atau konversi dari *Service Contract Quote* dengan **Make Contract**), tambahkan Service Item yang dicakup, lalu jalankan **Sign Contract** dan **Lock Contract** sebelum menguji pembuatan faktur kontrak berkala.
+6. Kembali ke **Service Order** uji dan jalankan **Post** (*Ship and Invoice*) pada data demo untuk melihat terbentuknya **Posted Service Shipment** dan **Posted Service Invoice**.
+
+:::caution[Verifikasi sandbox]
+Fitur *Service Management* tidak tersedia pada tenant berlisensi **Essentials**. Jika perusahaan memakai integrasi ke *Dynamics 365 Field Service* atau ekstensi servis pihak ketiga, periksa arsitektur integrasi dan *gap-fit* sebelum mengaktifkan Service Order standar BC.
+:::
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Lisensi dan aset servis">
+
+- Wajib lisensi **Premium** dan `Experience = Premium`.
+- **Service Item** melacak serial, garansi, dan komponen.
+
+</CheatGroup>
+
+<CheatGroup label="Order dan dispatch">
+
+- Catat spare part dan jam teknisi di **Service Item Worksheet**.
+- **Dispatch Board** mengalokasikan teknisi per zona dan skill.
+
+</CheatGroup>
+
+<CheatGroup label="Kontrak pemeliharaan">
+
+- Gunakan **Service Contract Template** atau *Quote*.
+- Wajib **Sign Contract** dan **Lock Contract** sebelum billing.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Lupa menjalankan **Sign Contract** dan **Lock Contract** sehingga kontrak tidak dapat menghasilkan faktur berkala, memakai Sales Order biasa untuk perbaikan berulang tanpa mencatat garansi pada **Service Item**, atau mengasumsikan lisensi Essentials mencakup Service Management.
+:::
+
+## Latihan terkait
+
+[Cheatsheet Alur Dokumen](/cheatsheets/02-alur-dokumen/) · [Track Business Analysis](/03-expert/business-analysis/).
+
+## Sumber resmi
+
+- [Service Management](https://learn.microsoft.com/en-us/dynamics365/business-central/service-service).
+
+Dokumentasi diperiksa pada 2 Desember 2026 terhadap panduan Microsoft Learn Business Central 29.x; ketersediaan menu bergantung pada status lisensi Premium di sandbox.

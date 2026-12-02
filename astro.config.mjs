@@ -34,7 +34,54 @@ export default defineConfig({
             { label: 'AL-3 Advanced', items: [{ autogenerate: { directory: '04-al-developer/al-3-advanced' } }] },
           ],
         },
-        { label: 'Cheatsheets', items: [{ autogenerate: { directory: 'cheatsheets' } }] },
+        { label: 'Modul Opsional', items: [{ autogenerate: { directory: '05-modul-opsional' } }] },
+        {
+          label: 'Cheatsheets',
+          items: [
+            { label: 'Ringkasan Cheatsheets', slug: 'cheatsheets' },
+            {
+              label: 'Operasional & Setup',
+              items: [
+                { label: 'Navigasi & Shortcut', slug: 'cheatsheets/01-navigasi-shortcut' },
+                { label: 'Alur Dokumen', slug: 'cheatsheets/02-alur-dokumen' },
+                { label: 'Ledger Entries Map', slug: 'cheatsheets/03-ledger-entries-map' },
+                { label: 'Posting Groups Matrix', slug: 'cheatsheets/04-posting-groups-matrix' },
+                { label: 'Setup Checklist', slug: 'cheatsheets/06-setup-checklist' },
+                { label: 'Configuration Worksheet / RapidStart', slug: 'cheatsheets/14-configuration-worksheet' },
+                { label: 'Pre-Posting Checklist', slug: 'cheatsheets/07-pre-posting-checklist' },
+                { label: 'Troubleshooting Error Umum', slug: 'cheatsheets/05-troubleshooting-error' },
+                { label: 'Nomor Objek Penting', slug: 'cheatsheets/08-nomor-objek-penting' },
+              ],
+            },
+            {
+              label: 'Business Analysis & Rilis',
+              items: [
+                { label: 'Process Mapping', slug: 'cheatsheets/16-process-mapping' },
+                { label: 'Gap-Fit Analysis Template', slug: 'cheatsheets/15-gap-fit-analysis' },
+                { label: 'Release & Upgrade Checklist', slug: 'cheatsheets/12-release-upgrade-checklist' },
+                { label: 'AI/Agent Safety Checklist', slug: 'cheatsheets/13-ai-agent-safety-checklist' },
+              ],
+            },
+            {
+              label: 'Integrasi & API',
+              items: [
+                { label: 'API & OData', slug: 'cheatsheets/09-api-odata' },
+                { label: 'AL untuk Integrasi', slug: 'cheatsheets/10-al' },
+              ],
+            },
+            {
+              label: 'AL Developer',
+              items: [
+                { label: 'AL Project & app.json', slug: 'cheatsheets/17-al-project' },
+                { label: 'AL Sintaks & Tipe Data', slug: 'cheatsheets/18-al-syntax' },
+                { label: 'AL Record & Filter', slug: 'cheatsheets/19-al-record-filter' },
+                { label: 'AL Event & Pola Ekstensi', slug: 'cheatsheets/20-al-event-pola' },
+                { label: 'AL Testing & Debugging', slug: 'cheatsheets/21-al-testing-debugging' },
+                { label: 'AL Upgrade & Release', slug: 'cheatsheets/22-al-upgrade-release' },
+              ],
+            },
+          ],
+        },
         {
           label: 'Latihan',
           items: [

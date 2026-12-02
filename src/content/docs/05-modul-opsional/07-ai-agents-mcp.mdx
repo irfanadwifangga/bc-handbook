@@ -1,0 +1,88 @@
+---
+title: "5.7 AI, Autonomous Agents, dan MCP Server"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Expert
+sidebar:
+  order: 7
+---
+
+import CheatBox from '../../../components/CheatBox.astro';
+import CheatGroup from '../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Memahami peta kapabilitas AI Business Central 29.x (**Copilot**, **Sales Order Agent**, **Payables Agent**, **Agent Designer**, dan **Business Central MCP Server**), status rilis **GA vs Preview**, serta cara menyusun evaluasi sandbox **E8**.
+
+## Konsep singkat
+
+Pada **Business Central 29.x (2026 release wave 2)**, kapabilitas AI terbagi menjadi beberapa lapisan fungsional dan teknis dengan status ketersediaan serta model biaya yang berbeda:
+
+- **Copilot Assistive vs Autonomous Agents:** Copilot bekerja sebagai asisten interaktif saat pengguna membuka halaman, sedangkan **Autonomous Agents** menjalankan alur tugas secara terstruktur di bawah pengawasan manusia (*human-in-the-loop*):
+  - **Sales Order Agent:** Membaca permintaan pesanan pelanggan dari email/chat, mencocokkan katalog item, lalu menyusun **draft** Sales Quote atau Sales Order untuk ditinjau.
+  - **Payables Agent:** Memproses faktur vendor, mencocokkannya dengan Purchase Order terbuka (diperkuat di update 29.x termasuk dukungan nota kredit vendor pada update 29.1), dan membuat **unposted draft** Purchase Invoice.
+  - Pengawasan dilakukan melalui **Tasks pane** di Role Center dan peninjauan inline. Copilot assistive umumnya tercakup dalam lisensi BC, sedangkan agen otonom memakai penagihan berbasis konsumsi (**Copilot Credits**) yang dipantau di BC Admin Center dan Power Platform Admin Center.
+- **Agent Designer (*Designing and coding agents* — Public Preview):** Kerangka kerja di sandbox yang berstatus **Public Preview** untuk merancang, memberi instruksi bahasa alami, menentukan profil keamanan (misalnya `AGENT - ADMIN` dan izin `Configure All Agents`), serta menguji agen kustom memakai `Tasks AL API`.
+- **Business Central MCP Server (GA untuk kueri data) & AL MCP Server:** **Model Context Protocol (MCP)** memungkinkan klien AI eksternal (seperti GitHub Copilot di VS Code, Copilot Studio, atau Claude) terhubung aman ke Business Central tanpa membuat endpoint khusus satu per satu. Secara bawaan, **Business Central MCP Server** menyediakan mode penemuan dinamis *read-only* atas API page dan query yang memenuhi syarat (fitur kueri data berstatus **General Availability**), serta dapat dikonfigurasi admin bila ingin mengizinkan aksi tulis (*create/update/delete/action*). Tersedia pula **Admin Center MCP Server** untuk manajemen environment dan **AL MCP Server** terpisah untuk perkakas pengembang AL.
+
+## Langkah di BC
+
+Ikuti langkah berikut untuk menjalankan **Evaluasi Sandbox E8** (eksplorasi agen/MCP secara aman di **CRONUS**):
+
+1. Periksa halaman **Country/Regional Availability** dan buka **Copilot & agent capabilities** di sandbox **CRONUS** untuk memastikan fitur mana yang aktif pada region/bahasa tenant kamu serta membedakan fitur **GA** dan **Preview**.
+2. Konfigurasikan salah satu agen uji (**Sales Order Agent** atau **Payables Agent**) hanya di **Sandbox**, gunakan kotak surat uji khusus (bukan mailbox operasional nyata), dan terapkan prinsip *least privilege* (dilarang memberi permission set `SUPER` ke profil agen).
+3. Siapkan 5–10 skenario uji sintetis yang mencakup kasus normal dan kasus tepi: pesanan/faktur rapi, deskripsi item ambigu, selisih kuantitas, nomor PO tidak cocok, pajak berbeda, dan indikasi faktur ganda.
+4. Jalankan skenario tersebut dan awasi prosesnya lewat **Tasks pane**; catat dokumen **draft** yang terbentuk dan tinjau bagian mana yang perlu koreksi manual sebelum disetujui.
+5. Susun laporan evaluasi **E8** sepanjang satu halaman berisi metrik akurasi ekstraksi, daftar kasus gagal (*edge cases*), estimasi *review effort* oleh pengguna, konsumsi **Copilot Credits**, serta rekomendasi apakah agen layak lanjut ke uji UAT terbatas.
+6. Sebagai eksplorasi lanjutan integrasi, tinjau dokumentasi dan konfigurasi **Business Central MCP Server** dalam mode *read-only* di sandbox untuk melihat daftar API page/query yang terekspos ke klien MCP tanpa menyalakan mode tulis otomatis.
+
+:::caution[Verifikasi sandbox]
+Ketersediaan **Sales Order Agent**, **Payables Agent**, dan **Agent Designer** sangat bergantung pada region tenant, bahasa antarmuka, serta status **Preview vs GA** pada wave berjalan. Penggunaan agen otonom dapat mengonsumsi **Copilot Credits**; jangan pernah menghubungkan shared mailbox production atau data pelanggan nyata saat menjalankan evaluasi sandbox E8.
+:::
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Status dan lisensi AI 29.x">
+
+- **BC MCP Server** (data query) **GA**; **Agent Designer** masih **Preview**.
+- Agen otonom mengonsumsi **Copilot Credits**; pantau di Admin Center.
+
+</CheatGroup>
+
+<CheatGroup label="Kontrol keamanan agen">
+
+- Agen hanya membuat **draft**; posting wajib **human review**.
+- Gunakan permission khusus agen, **bukan** `SUPER`.
+
+</CheatGroup>
+
+<CheatGroup label="Evaluasi sandbox E8">
+
+- Uji kasus ambigu, duplikat, dan selisih pajak di **CRONUS**.
+- Rangkum akurasi, kasus gagal, dan *review effort* (1 halaman).
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Menghubungkan shared mailbox pelanggan/vendor nyata ke sandbox uji, memberikan permission set `SUPER` kepada agen atau membuka mode tulis **MCP Server** tanpa pengawasan manusia, serta menganggap hasil ekstraksi agen selalu benar tanpa audit *Tasks pane* dan pajak.
+:::
+
+## Latihan terkait
+
+[2.13 Copilot dan agents bagi pengguna](/02-intermediate/13-copilot-agents/) · [AL-3.8 Eksplorasi AI dan agent di AL](/04-al-developer/al-3-advanced/08-ai-di-al/) · [Cheatsheet AI/Agent Safety](/cheatsheets/13-ai-agent-safety-checklist/) · [Latihan Expert](/latihan/expert/).
+
+## Sumber resmi
+
+- [Copilot and Agents in Business Central](https://learn.microsoft.com/en-us/dynamics365/business-central/ai-in-bc).
+- [Sales Order Agent](https://learn.microsoft.com/en-us/dynamics365/business-central/sales-order-agent) · [Payables Agent Overview](https://learn.microsoft.com/en-us/dynamics365/business-central/payables-agent-overview).
+- [Business Central MCP Server Overview and Setup](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/ai/mcp-server).
+- [Designing and Coding Agents in Business Central (Preview)](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/ai/agents-overview).
+- [Region and Language Availability](https://learn.microsoft.com/en-us/dynamics365/business-central/copilot-agents-region-language-availability) · [Managing Consumption Billing](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/tenant-admin-center-manage-consumption-billing).
+
+Dokumentasi diperiksa pada 2 Desember 2026 terhadap panduan Microsoft Learn Business Central 29.x; ketersediaan fitur Preview/GA dan kuota Copilot Credits wajib diverifikasi langsung pada sandbox tenant kamu.

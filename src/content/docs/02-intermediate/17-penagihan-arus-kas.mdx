@@ -1,0 +1,85 @@
+---
+title: "2.17 Penagihan dan arus kas"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Intermediate
+sidebar:
+  order: 17
+---
+
+import CheatBox from '../../../components/CheatBox.astro';
+import CheatGroup from '../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Bedakan proses penagihan piutang lewat Reminders dan Finance Charge Memos serta pahami alur penyusunan Cash Flow Forecast dari sumber operasional. Semua perubahan operasional contoh dilakukan sendiri oleh pembelajar pada CRONUS sandbox.
+
+## Konsep singkat
+
+Reminder Terms mengatur aturan eskalasi penagihan (jumlah pengingat maksimal, saldo minimum, serta apakah bunga/biaya tambahan diposting), sedangkan Reminder Levels menentukan grace period, tanggal jatuh tempo pengingat, teks pengantar/penutup, dan biaya per tingkat. Draft reminder hanya menjadi catatan resmi setelah di-Issue menjadi Issued Reminders. Finance Charge Memos berfokus menghitung bunga keterlambatan atau biaya tambahan berdasarkan Finance Charge Terms (metode Average Daily Balance atau Balance Due) tanpa harus mengirim surat teguran bertingkat. Untuk proyeksi likuiditas jangka pendek, Chart of Cash Flow Accounts mendefinisikan struktur akun arus kas, lalu Cash Flow Worksheet menarik sumber transaksi terbuka dan anggaran sebelum didaftarkan ke Cash Flow Forecast.
+
+## Langkah di BC
+
+1. Di salinan CRONUS, buka **Reminder Terms** dan tinjau satu kode demo beserta **Reminder Levels**-nya (grace period, due date calculation, opsi bunga/biaya, serta teks komunikasi). Pastikan term terhubung pada Customer Card uji.
+2. Buka **Reminders** dan jalankan **Create Reminders** untuk pelanggan uji yang memiliki piutang jatuh tempo. Periksa baris yang terbentuk (entri dengan status *On Hold* dilewati otomatis), jalankan **Reminder - Test** bila perlu, lalu gunakan **Issue** agar menjadi **Issued Reminders**.
+3. Buka **Finance Charge Terms** untuk meninjau Interest Calculation Method (*Average Daily Balance* vs *Balance Due*), Interest Rate, Interest Period, Grace Period, serta opsi **Post Interest** dan **Post Additional Fee**.
+4. Pada **Finance Charge Memos**, buat memo uji (manual atau lewat batch **Create Finance Charge Memos**), periksa baris bunga/biaya yang dihitung, lalu pilih **Issue** agar terposting sesuai setup.
+5. Buka **Chart of Cash Flow Accounts** dan **Cash Flow Setup** untuk memeriksa struktur akun likuiditas, sumber integrasi (G/L, Sales, Purchasing, Service, Fixed Assets), dan jadwal pembaruan.
+6. Buka **Cash Flow Forecasts**, lanjutkan ke **Cash Flow Worksheet**, lalu jalankan **Suggest Worksheet Lines** untuk menarik piutang, utang, dan order terbuka; tinjau baris proyeksi sebelum mendaftarkannya ke forecast (atau gunakan **Recalculate Forecast** untuk memperbarui grafik).
+
+## Contoh praktik
+
+- **Kondisi awal** — Pelanggan demo memiliki invoice jatuh tempo tanpa status *On Hold*, dan perusahaan ingin meninjau penagihan serta dampak kas masuknya.
+- **Langkah** — Buat draft reminder lewat **Create Reminders** dan bandingkan hasilnya dengan perhitungan bunga di **Finance Charge Memos** pada sandbox, lalu jalankan **Suggest Worksheet Lines** di **Cash Flow Worksheet**.
+- **Hasil yang diharapkan** — Kamu dapat menjelaskan beda dokumen draft vs Issued Reminder, cara bunga dihitung pada Finance Charge Terms, serta sumber baris proyeksi pada Cash Flow Worksheet tanpa langsung memposting ke produksi.
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Reminders">
+
+- **Reminder Terms** mengatur batas dan posting.
+- **Reminder Levels** mengatur eskalasi bertahap.
+- **Issue** mengunci menjadi **Issued Reminders**.
+
+</CheatGroup>
+
+<CheatGroup label="Finance Charge">
+
+- **Finance Charge Terms** hitung bunga/denda.
+- Pilih **Average Daily Balance** atau **Balance Due**.
+- **Post Interest** menentukan dampak ke ledger.
+
+</CheatGroup>
+
+<CheatGroup label="Cash Flow Forecast">
+
+- **Chart of Cash Flow Accounts** struktur proyeksi.
+- **Cash Flow Worksheet** menampung **Suggest Worksheet Lines**.
+- Daftarkan baris untuk perbarui **Cash Flow Forecast**.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Langsung menjalankan **Issue** massal pada seluruh pelanggan tanpa memeriksa filter, menyalakan **Post Interest** atau **Post Additional Fee** tanpa persetujuan kebijakan penagihan, atau menganggap **Cash Flow Worksheet** sudah memperbarui **Cash Flow Forecast** sebelum barisnya didaftarkan.
+:::
+
+## Latihan terkait
+
+[M5 — Bank reconciliation](/latihan/intermediate/m5-bank-reconciliation/) · [Latihan Intermediate](/latihan/intermediate/).
+
+## Sumber resmi
+
+- [Collect outstanding balances](https://learn.microsoft.com/en-us/dynamics365/business-central/receivables-collect-outstanding-balances).
+- [Set up reminders](https://learn.microsoft.com/en-us/dynamics365/business-central/receivables-how-setup-reminders).
+- [Set up finance charge terms](https://learn.microsoft.com/en-us/dynamics365/business-central/receivables-how-setup-finance-charge-terms).
+- [Create and issue finance charge memos](https://learn.microsoft.com/en-us/dynamics365/business-central/receivables-how-create-issue-finance-charge-memos).
+- [Set up cash flow analysis](https://learn.microsoft.com/en-us/dynamics365/business-central/finance-how-setup-cash-flow).
+- [Analyze cash flow](https://learn.microsoft.com/en-us/dynamics365/business-central/finance-analyze-cash-flow).
+
+Verifikasi berdasarkan dokumentasi resmi; langkah dan hasil belum dieksekusi penulis pada tenant BC. Cocokkan izin, lokalisasi dan extension pada sandbox sebelum praktik.

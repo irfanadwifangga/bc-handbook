@@ -1,0 +1,88 @@
+---
+title: "5.5 Cost Accounting, Intercompany, dan Consolidation"
+bc_version_verified: "29.x"
+last_verified: "2026-12-02"
+level: Expert
+sidebar:
+  order: 5
+---
+
+import CheatBox from '../../../components/CheatBox.astro';
+import CheatGroup from '../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Memahami akuntansi biaya internal (**Cost Type**, **Cost Center**, **Cost Object**, serta alokasi biaya) dan tata kelola grup multi-entitas (**Intercompany** serta **Company Consolidation**).
+
+## Konsep singkat
+
+**Cost Accounting** berjalan terpisah dari General Ledger (*G/L*) sehingga tim manajemen dapat menganalisis dan mengalokasikan biaya aktual maupun anggaran per departemen atau produk tanpa mengubah entri akuntansi resmi di G/L.
+
+Tiga pilar master data Cost Accounting mengikuti aturan struktural `Cost Type Balance = Cost Center Balance + Cost Object Balance` (setiap baris cost entry memakai satu *Cost Type* dan **hanya salah satu** antara *Cost Center* atau *Cost Object*, tidak pernah keduanya sekaligus):
+
+- **Cost Types (Chart of Cost Types):** Bagan akun khusus biaya/pendapatan manajerial yang dapat ditarik langsung dari *Chart of Accounts* menggunakan fungsi **Get Cost Types from Chart of Accounts**.
+- **Cost Centers:** Lokasi atau departemen tempat biaya terjadi (menjawab *"unit mana yang mengeluarkan biaya?"*), misalnya *IT*, *Warehouse*, atau *Production*.
+- **Cost Objects:** Produk, proyek, atau layanan yang memicu biaya (menjawab *"produk/proyek apa yang menanggung biaya?"*). Biaya dialokasikan dari *pre-cost centers* ke *main cost centers* lalu ke *cost objects* memakai metode alokasi **statis** (persentase/rasio tetap) atau **dinamis** (berdasarkan dasar alokasi seperti jam kerja atau jumlah karyawan).
+
+Untuk grup perusahaan dengan beberapa entitas legal terpisah, Business Central menyediakan dua fitur pelengkap:
+
+- **Intercompany (IC):** Mengotomatiskan pertukaran transaksi antarentitas mitra (*IC Partners*), pemetaan *IC Chart of Accounts* dan *IC Dimensions*, serta alur **Inbox/Outbox** untuk jurnal umum maupun dokumen pembelian/penjualan antarperusahaan.
+- **Company Consolidation:** Menggabungkan saldo buku besar dari beberapa anak perusahaan (**Business Units**) ke satu perusahaan induk konsolidasi, mendukung perbedaan *Chart of Accounts*, tahun fiskal, persentase kepemilikan (*ownership percentage*), dan translasi mata uang asing, dilengkapi laporan **Consolidated Trial Balance** serta eliminasi saldo antarperusahaan (*G/L Consolidation Eliminations*).
+
+## Langkah di BC
+
+1. Buka **Cost Accounting Setup** lewat Tell Me (`Alt+Q`), tinjau opsi transfer G/L ke Cost Accounting, lalu buka **Chart of Cost Types**, **Cost Centers**, dan **Cost Objects** di sandbox **CRONUS**.
+2. Jalankan pemeriksaan pada **Cost Allocations** untuk melihat bagaimana sumber biaya pada *Cost Center* dibagikan ke target *Cost Center* atau *Cost Object* menggunakan dasar alokasi statis maupun dinamis.
+3. Jalankan transfer entri demo dari G/L ke Cost Ledger (*Transfer G/L Entries to Cost Accounting*) lalu buka **Cost Entries** untuk memverifikasi saldo *Cost Type* terhadap *Cost Center* dan *Cost Object*.
+4. Buka **Intercompany Setup** dan **Intercompany Partners** untuk melihat konfigurasi kode mitra (*Partner Code*), *IC Chart of Accounts*, dan alur **Intercompany Outbox/Inbox**.
+5. Pada perusahaan induk konsolidasi (atau saat meninjau konfigurasi), buka **Business Units** untuk melihat pemetaan entitas anak, kurs translasi mata uang, dan persentase kepemilikan.
+6. Sebelum menyusun **Consolidated Trial Balance**, jalankan **Intercompany Transactions** report untuk mencocokkan saldo utang/piutang serta pendapatan/beban antarentitas dan siapkan jurnal eliminasi.
+
+:::caution[Verifikasi sandbox]
+Pengujian penuh **Intercompany** dan **Consolidation** membutuhkan minimal dua company di sandbox (misalnya satu *Consolidated Company* dan satu atau lebih company anak/mitra). Pastikan juga kebijakan eliminasi laba antarperusahaan dan metode kurs konsolidasi (*Closing Rate*, *Average Rate*, *Historical Rate*) telah disepakati bersama tim akuntansi.
+:::
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Cost Accounting">
+
+- **Cost Entry** hanya mengisi **Cost Center** ATAU **Cost Object**.
+- Saldo selalu memenuhi `Cost Type = Cost Center + Cost Object`.
+
+</CheatGroup>
+
+<CheatGroup label="Alokasi biaya">
+
+- **Get Cost Types from Chart of Accounts** menyinkronkan akun G/L.
+- Gunakan alokasi **statis** (rasio tetap) atau **dinamis** (basis penggerak).
+
+</CheatGroup>
+
+<CheatGroup label="Intercompany & Consolidation">
+
+- **Intercompany** menyalurkan dokumen/jurnal via **Inbox/Outbox**.
+- Rekonsiliasi IC dan buat eliminasi sebelum **Consolidated Trial Balance**.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Mencoba mengisi **Cost Center** dan **Cost Object** pada baris cost entry yang sama, menjalankan **Company Consolidation** sebelum merekonsiliasi serta mengeliminasi transaksi *Intercompany*, atau mengira perubahan alokasi di Cost Accounting otomatis mengubah laporan G/L resmi.
+:::
+
+## Latihan terkait
+
+[2.3 Dimensions](/02-intermediate/03-dimensions/) · [2.7 Currency dan exchange rates](/02-intermediate/07-currency/) · [Cheatsheet Posting Groups Matrix](/cheatsheets/04-posting-groups-matrix/).
+
+## Sumber resmi
+
+- [About Cost Accounting](https://learn.microsoft.com/en-us/dynamics365/business-central/finance-about-cost-accounting).
+- [Set Up Company Consolidation](https://learn.microsoft.com/en-us/dynamics365/business-central/finance-set-up-company-consolidation).
+- [Manage Intercompany Transactions](https://learn.microsoft.com/en-us/dynamics365/business-central/intercompany-manage).
+
+Dokumentasi diperiksa pada 2 Desember 2026 terhadap panduan Microsoft Learn Business Central 29.x; pengujian multi-company belum dijalankan pada tenant langsung.

@@ -1,7 +1,7 @@
 ---
 title: "Configuration Worksheet / RapidStart"
 bc_version_verified: "29.x"
-last_verified: "2026-11-18"
+last_verified: "2026-12-02"
 level: Intermediate
 sidebar:
   order: 14
@@ -10,22 +10,20 @@ tableOfContents: false
 
 <div class="bc-cheatsheet">
 
-Untuk **company baru di sandbox CRONUS**, bukan impor rutin company produksi. Versi BC, schema dan extensions harus sesuai. Salin package bawaan sebelum mengubahnya.
+Untuk **company baru di sandbox CRONUS** (bukan impor rutin produksi). Samakan versi BC, schema & extensions; salin package bawaan sebelum diubah.
 
-| Komponen | Peran |
-| --- | --- |
-| Configuration Worksheet | Susun tabel, kelompok dan pekerjaan; lalu Assign Package. |
-| Configuration Package | Pilih tabel/field (Include Field), data, serta urutan dependensi. |
-| Configuration Template | Default record master; review sebelum dipakai. |
-| Configuration Questionnaire | Pertanyaan setup; format jawaban perlu review manual. |
+| Layer (Parent → Child) | Tabel & ID utama | Prasyarat wajib |
+| --- | --- | --- |
+| **1. Referensi Dasar** | Countries (`9`), Post Codes (`225`), Currencies (`4`/`330`), UoM (`204`), No. Series (`308`/`309`), Pay. Terms (`3`), Pay/Ship (`289`/`10`), Loc (`14`), Dim (`348`/`349`), Salesperson (`13`) | Upload pertama; tanpa dependensi master utama. |
+| **2. Akun, PG & Matriks** | `G/L Account (15)` → PG (`92/93/94/250/251/323/324/277`) → Matriks (`252`, `325`, `5813`) | `G/L Account (15)` wajib sebelum Posting Group & Matriks. |
+| **3. Master Utama** | `Customer (18)`, `Vendor (23)`, `Item (27)` → `Item UoM (5404)`, `Bank Account (270)` | **Cust:** PG `92/250/323`, Terms/Pay, Country, No. Series, Curr, Loc, Salesperson. **Vend:** PG `93/250/323`, Terms/Pay, Country, No. Series, Curr, Purchaser. **Item:** UoM `204`, PG `251/324/94`, Cat `5722`, No. Series (`5404` pasca `27`). **Bank:** PG `277` (`15`), Curr, Country, No. Series. |
+| **4. Relasi Anak** | `Default Dimension (352)`, `Ship-to Address (222)`, `Order Address (224)`, `Item Vendor (99)` | Apply setelah header Layer 3 & `Dim Value (349)` ada. |
 
-**Urutan:** Worksheet → Assign Package → review field/relasi → export Excel → isi demo → import → Validate & cek Package Errors → Apply Package pada tujuan baru → cocokkan setup pages. Paket juga dapat dipindah sebagai .rapidstart.
+**Alur:** **Worksheet** → **Assign Package** → `Include Field` & atur `Processing Order` (tabel `8613` induk→anak; field `8616` urutan validasi) → export Excel/`.rapidstart` → import → cek `No. of Package Errors` (`Show Error`) → **Validate** → **Apply**. **Template** = default record; **Questionnaire** (`Apply Answers`) wajib review manual.
 
-**Sebelum Apply:** company benar; data demo; izin tabel langsung; dependensi tersedia; validation aktif; Package Errors nol. Get Related Tables dapat melewatkan relasi bersyarat/terfilter. Jangan impor posted ledger. Questionnaire memakai Apply Answers setelah review, bukan menggantikan validasi package.
+**Aturan kritis:** `Get Related Tables` bisa melewatkan relasi bersyarat (`WHERE`) & tabel anak (`5404`). **Jangan** aktifkan `Create Missing Codes` pada Posting Group (membuat grup kosong tanpa G/L). Biarkan `Validate Field` aktif & `Skip Table Triggers` nonaktif untuk master baru; hindari posted ledger.
 
-**Jika gagal:** baca field/record error, periksa key, relasi dan format; perbaiki sumber lalu uji subset kecil. Import belum berarti data sudah diterapkan. Exclude Configuration Tables menentukan apakah metadata worksheet/template/questionnaire ikut dalam paket.
-
-Latihan rinci: [M9](/latihan/intermediate/m9-rapidstart/). Verifikasi dokumen; migrasi sandbox belum dijalankan penulis.
+Panduan: [2.8 RapidStart](/02-intermediate/08-rapidstart/) · Latihan: [M9](/latihan/intermediate/m9-rapidstart/). Verifikasi dokumen; migrasi sandbox belum dijalankan.
 
 ## Sumber resmi
 

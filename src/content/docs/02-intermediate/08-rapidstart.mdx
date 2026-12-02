@@ -1,7 +1,7 @@
 ---
 title: "2.8 Configuration Worksheet dan RapidStart"
 bc_version_verified: "29.x"
-last_verified: "2026-11-18"
+last_verified: "2026-12-02"
 level: Intermediate
 sidebar:
   order: 8
@@ -13,20 +13,67 @@ import CheatGroup from '../../../components/CheatGroup.astro';
 
 ## Tujuan belajar
 
-Rencanakan migrasi setup ke company baru dengan tahapan review yang jelas. Semua perubahan operasional contoh dilakukan sendiri oleh pembelajar pada CRONUS sandbox.
+Rencanakan migrasi setup dan upload master data ke company baru dengan urutan dependensi *Table Relation* yang benar dan tahapan review yang jelas. Semua perubahan operasional contoh dilakukan sendiri oleh pembelajar pada CRONUS sandbox.
 
 ## Konsep singkat
 
-Worksheet mengelompokkan tabel dan pekerjaan; Package membawa field/data; Template memberi default; Questionnaire mengumpulkan jawaban setup. RapidStart ditujukan untuk inisialisasi company, bukan alat impor rutin pada company produksi. Import ke package belum sama dengan Apply ke tabel tujuan.
+Worksheet mengelompokkan tabel dan pekerjaan; Package membawa field/data (`Config. Package Table` `8613` & `Config. Package Field` `8616`); Template memberi default; Questionnaire mengumpulkan jawaban setup. RapidStart ditujukan untuk inisialisasi company, bukan alat impor rutin pada company produksi. Import ke package belum sama dengan Apply ke tabel tujuan.
+
+### Urutan setup dan dependensi tabel (Layer 1–4)
+
+Karena field di Business Central memiliki *Table Relation* ke tabel induknya, upload master data wajib mengikuti urutan **Parent → Child** dalam 4 lapisan berikut:
+
+```mermaid
+flowchart TD;
+  L1A["Layer 1a: Countries (9), Post Codes (225), Currencies (4/330)"];
+  L1B["Layer 1b: UoM (204), No. Series (308/309), Terms/Methods (3/289/10)"];
+  L1C["Layer 1c: Locations (14), Dimensions (348/349), Salesperson (13)"];
+  L2A["Layer 2a: G/L Account (15)"];
+  L2B["Layer 2b: Posting Groups (92, 93, 94, 250, 251, 323, 324, 277)"];
+  L2C["Layer 2c: Matriks Setup - General (252), VAT (325), Inventory (5813)"];
+  L3A["Layer 3a: Customer (18) & Vendor (23)"];
+  L3B["Layer 3b: Item (27) --> Item UoM (5404)"];
+  L3C["Layer 3c: Bank Account (270)"];
+  L4["Layer 4: Default Dim (352), Ship-to (222), Order Addr (224), Item Vendor (99)"];
+  L1A --> L2A;
+  L1B --> L2A;
+  L1C --> L2A;
+  L2A --> L2B;
+  L2B --> L2C;
+  L2C --> L3A;
+  L2C --> L3B;
+  L2C --> L3C;
+  L3A --> L4;
+  L3B --> L4;
+  L3C --> L4;
+```
+
+1. **Layer 1 — Referensi Dasar (tanpa dependensi ke master utama):**
+   - Wilayah & mata uang: **Countries/Regions** (`9`), **Post Codes** (`225`), **Currencies** (`4`), dan **Currency Exchange Rates** (`330`).
+   - Satuan, penomoran, & logistik: **Unit of Measure** (`204`), **No. Series** (`308`) beserta **No. Series Line** (`309`), **Payment Terms** (`3`), **Payment Method** (`289`), **Shipment Method** (`10`), **Location** (`14`), serta **Salesperson/Purchaser** (`13`).
+   - Dimensi analisis: **Dimension** (`348`) diikuti **Dimension Value** (`349`).
+2. **Layer 2 — Chart of Accounts, Posting Groups, & Matriks:**
+   - Upload **G/L Account** (`15`) terlebih dahulu karena menjadi target pemetaan akun di Posting Group dan Matriks.
+   - Lanjutkan ke tabel kelompok Posting Group: **Customer Posting Group** (`92`), **Vendor Posting Group** (`93`), **Inventory Posting Group** (`94`), **Gen. Business Posting Group** (`250`), **Gen. Product Posting Group** (`251`), **VAT Business Posting Group** (`323`), **VAT Product Posting Group** (`324`), dan **Bank Account Posting Group** (`277`).
+   - Baru isi **Matriks Setup**: **General Posting Setup** (`252`, kombinasi `250` × `251`), **VAT Posting Setup** (`325`, kombinasi `323` × `324`), dan **Inventory Posting Setup** (`5813`, kombinasi `14` × `94`) setelah `G/L Account` dan Posting Group tersedia.
+3. **Layer 3 — Master Data Utama (prasyarat wajib per tabel):**
+   - **Customer (`18`):** wajib merujuk `Customer Posting Group` (`92`), `Gen. Business Posting Group` (`250`), `VAT Business Posting Group` (`323`), `Payment Terms` (`3`), `Payment Method` (`289`), `Country/Region` (`9`), `No. Series` (`308`/`309`), `Currency` (`4`), `Location` (`14`), dan `Salesperson/Purchaser` (`13`).
+   - **Vendor (`23`):** wajib merujuk `Vendor Posting Group` (`93`), `Gen. Business Posting Group` (`250`), `VAT Business Posting Group` (`323`), `Payment Terms` (`3`), `Payment Method` (`289`), `Country/Region` (`9`), `No. Series` (`308`/`309`), `Currency` (`4`), dan `Salesperson/Purchaser` (`13` untuk Purchaser).
+   - **Item (`27`):** wajib merujuk `Unit of Measure` (`204` untuk *Base Unit of Measure*), `Gen. Product Posting Group` (`251`), `VAT Product Posting Group` (`324`), `Inventory Posting Group` (`94`), `Item Category` (`5722`), dan `No. Series` (`308`/`309`); setelah header `Item` terbentuk, upload **Item Unit of Measure (`5404`)** untuk konversi satuan per item.
+   - **Bank Account (`270`):** wajib merujuk `Bank Account Posting Group` (`277` yang sudah terhubung ke `G/L Account` `15`), `Currency` (`4`), `Country/Region` (`9`), dan `No. Series` (`308`/`309`).
+4. **Layer 4 — Relasi Anak & Lanjutan:**
+   - **Default Dimension (`352`)** setelah record Customer/Vendor/Item/Bank dan `Dimension Value` (`349`) ada.
+   - **Ship-to Address (`222`)** setelah `Customer` (`18`); **Order Address (`224`)** setelah `Vendor` (`23`).
+   - **Item Vendor (`99`)** setelah `Item` (`27`) dan `Vendor` (`23`) sama-sama terbentuk.
 
 ## Langkah di BC
 
 1. Buat company tujuan baru di sandbox; samakan versi BC, schema dan extensions sumber/tujuan. Salin package default, jangan ubah aslinya.
-2. Di Configuration Worksheet, susun tabel setup kecil, lalu Assign Package. Periksa relasi secara manual; Get Related Tables tidak menjamin semua relasi bersyarat ikut.
-3. Pada package, pilih field melalui Include Field dan urutkan dependensi. Hindari tabel posted ledger; jangan menonaktifkan validation agar data bermasalah lolos.
-4. Export Excel atau .rapidstart; isi data demo. Import kembali, tinjau Package Errors lalu Validate sebelum Apply Package ke company baru.
-5. Siapkan satu template default Customer dan questionnaire berisi tiga pertanyaan. Review format jawaban secara manual sebelum Apply Answers.
-6. Cocokkan hasil pada setup pages. Untuk migrasi master lewat Edit in Excel, lihat M7; untuk statement bank/Data Exchange Definition, lihat modul Bank. Keduanya bukan tahap yang otomatis dijalankan package.
+2. Di **Configuration Worksheet**, susun daftar tabel mengikuti **Layer 1 → Layer 4**, lalu jalankan **Assign Package**. Periksa relasi secara manual; **Get Related Tables** hanya menarik relasi langsung dan tidak menjamin relasi bersyarat (*conditional relations* dengan filter `WHERE`) atau tabel anak seperti `Item Unit of Measure` (`5404`) ikut terbawa.
+3. Pada **Configuration Package**, pilih field melalui **Include Field**, atur **Processing Order** antar tabel (`Config. Package Table` `8613`) agar induk di-apply lebih dulu daripada anak, serta atur **Processing Order** antar field (`Config. Package Field` `8616`, via *Move Up* / *Move Down*) bila validasi satu field bergantung pada field lain di record yang sama.
+4. Pastikan **Validate Field** tetap aktif dan **Skip Table Triggers** tetap nonaktif untuk master data baru agar `OnValidate` dan `OnInsert`/`OnModify` memeriksa integritas relasi. Hindari tabel posted ledger dan jangan aktifkan **Create Missing Codes** pada field Posting Group (opsi ini hanya aman untuk referensi datar seperti *Post Code*, sedangkan pada Posting Group akan menciptakan kode grup kosong tanpa akun G/L).
+5. Export Excel atau `.rapidstart`; isi data demo. Import kembali, periksa kolom **No. of Package Errors** — drill down ke **Config. Package Records** lalu pilih **Show Error** untuk membaca pesan kesalahan per baris/field. Perbaiki sumber Excel, lakukan **Validate**, lalu **Apply Package** ke company baru.
+6. Siapkan satu template default Customer dan questionnaire berisi tiga pertanyaan; review format jawaban secara manual sebelum **Apply Answers**. Cocokkan hasil pada setup pages dan master card. Untuk migrasi atau pembaruan master lewat Edit in Excel, lihat M7; untuk statement bank/Data Exchange Definition, lihat modul Bank. Keduanya bukan tahap yang otomatis dijalankan package.
 
 ## Contoh praktik
 
@@ -61,24 +108,24 @@ Worksheet mengelompokkan tabel dan pekerjaan; Package membawa field/data; Templa
 
 <CheatBox>
 
-<CheatGroup label="Worksheet dan package">
+<CheatGroup label="Urutan upload (Layer 1–4)">
 
-- **Worksheet**: rencana.
-- **Package**: field dan data.
+- **L1–L2**: Referensi → `G/L Account (15)` → Posting Group → Matriks (`252/325/5813`).
+- **L3–L4**: `Customer/Vendor/Item/Bank` → `Item UoM (5404)`, `Default Dim (352)`, alamat & `Item Vendor (99)`.
 
 </CheatGroup>
 
-<CheatGroup label="Template dan questionnaire">
+<CheatGroup label="Kontrol package">
 
-- **Template**: default record.
-- **Questionnaire**: jawaban setup.
+- **Processing Order**: atur urutan Apply tabel (`8613`) & validasi field (`8616`).
+- **Create Missing Codes**: hindari pada Posting Group (membuat grup tanpa G/L).
 
 </CheatGroup>
 
 <CheatGroup label="Validasi impor">
 
-- **Import → Validate → review → Apply**.
-- Company baru, versi/schema sesuai.
+- **Import → Package Errors (Show Error) → Validate → Apply**.
+- Pertahankan **Validate Field** aktif dan **Skip Table Triggers** nonaktif.
 
 </CheatGroup>
 
@@ -87,12 +134,12 @@ Worksheet mengelompokkan tabel dan pekerjaan; Package membawa field/data; Templa
 ## Kesalahan umum
 
 :::danger[Kesalahan umum]
-Apply ke company yang salah, mengimpor ledger terposting, mengabaikan dependensi relasi, atau menganggap questionnaire otomatis memvalidasi semua format jawaban.
+Apply ke company yang salah, mengupload Layer 3 sebelum Layer 1–2 siap, mengaktifkan **Create Missing Codes** pada Posting Group sehingga terbentuk grup kosong tanpa akun G/L, menonaktifkan **Validate Field** / menyalakan **Skip Table Triggers** untuk master baru, mengimpor ledger terposting, atau menganggap questionnaire otomatis memvalidasi semua format jawaban.
 :::
 
 ## Latihan terkait
 
-[M9 — Configuration Worksheet](/latihan/intermediate/m9-rapidstart/) · [M7 — Migrasi master lewat Excel](/latihan/intermediate/m7-migrasi-excel/).
+[M9 — Configuration Worksheet](/latihan/intermediate/m9-rapidstart/) · [M7 — Migrasi master lewat Excel](/latihan/intermediate/m7-migrasi-excel/) · [Cheatsheet #14 — Configuration Worksheet](/cheatsheets/14-configuration-worksheet/).
 
 ## Sumber resmi
 
