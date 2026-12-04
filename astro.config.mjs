@@ -48,6 +48,7 @@ export default defineConfig({
                 { label: 'Posting Groups Matrix', slug: 'cheatsheets/04-posting-groups-matrix' },
                 { label: 'Setup Checklist', slug: 'cheatsheets/06-setup-checklist' },
                 { label: 'Configuration Worksheet / RapidStart', slug: 'cheatsheets/14-configuration-worksheet' },
+                { label: 'Cutover Saldo Awal', slug: 'cheatsheets/23-cutover-saldo-awal' },
                 { label: 'Pre-Posting Checklist', slug: 'cheatsheets/07-pre-posting-checklist' },
                 { label: 'Troubleshooting Error Umum', slug: 'cheatsheets/05-troubleshooting-error' },
                 { label: 'Nomor Objek Penting', slug: 'cheatsheets/08-nomor-objek-penting' },

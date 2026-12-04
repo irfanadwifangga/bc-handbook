@@ -1,7 +1,7 @@
 ---
 title: 1.8 Konsep posting dan koreksi
 bc_version_verified: "29.x"
-last_verified: "2026-11-18"
+last_verified: "2026-12-04"
 level: Basic
 sidebar:
   order: 18
@@ -25,6 +25,31 @@ Release mengubah kesiapan dokumen; Post mencatat dampak transaksi. Posted docume
 | Invoice memenuhi syarat Correct/Cancel | Buat koreksi otomatis dari posted invoice; tinjau dokumen hasilnya. |
 | Invoice sudah dibayar, retur parsial, atau kondisi tidak didukung | Credit Memo/Return Order sesuai kasus; application/refund ditangani terpisah. |
 | Entry berasal dari General Journal | Reverse Transaction bila memenuhi syarat; bukan untuk semua invoice. |
+
+### Alur keputusan metode koreksi
+
+```mermaid
+flowchart TD;
+  START(["Dokumen atau entry keliru"]);
+  Q1{"Sudah di-Post?"};
+  A1["Edit / Delete dokumen Unposted"];
+  Q2{"Entry dari General Journal?"};
+  A2["Reverse Transaction (hanya entry G/L journal)"];
+  Q3{"Posted Ship/Receipt belum Invoice?"};
+  A3["Undo Shipment / Undo Receipt"];
+  Q4{"Posted Invoice belum Pay?"};
+  A4["Correct / Cancel / Credit Memo"];
+  A5["Credit Memo / Return + Application atau Refund terpisah"];
+  START --> Q1;
+  Q1 -->|Belum| A1;
+  Q1 -->|Sudah| Q2;
+  Q2 -->|Ya| A2;
+  Q2 -->|Tidak| Q3;
+  Q3 -->|Ya| A3;
+  Q3 -->|Tidak| Q4;
+  Q4 -->|Ya| A4;
+  Q4 -->|Tidak| A5;
+```
 
 ## Langkah di BC
 

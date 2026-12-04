@@ -2,7 +2,7 @@
 title: Referensi Resmi
 description: Sumber dokumentasi resmi, repositori GitHub, panduan sertifikasi, dan komunitas Business Central.
 bc_version_verified: "29.x"
-last_verified: "2026-11-19"
+last_verified: "2026-12-04"
 ---
 
 Kumpulan tautan referensi resmi Microsoft dan repositori rujukan untuk mendalami Business Central, arsitektur teknis, dan standar pengembang.
@@ -31,3 +31,11 @@ Kumpulan tautan referensi resmi Microsoft dan repositori rujukan untuk mendalami
 
 - **[AL Guidelines (alguidelines.dev)](https://alguidelines.dev/)** — Panduan gaya penulisan kode, penamaan objek, konvensi event, dan praktik terbaik komunitas AL global.
 - **[Microsoft AI at Work Roadmap](https://learn.microsoft.com/en-us/dynamics365/business-central/)** — Roadmap pembaruan fitur platform, integrasi Copilot, dan autonomous agents pengganti Release Plans tradisional.
+
+## Contoh & Template Lokal di Repositori
+
+Selain dokumentasi daring di atas, repositori `bc-handbook` menyediakan tiga folder starter untuk praktik di sandbox CRONUS:
+
+- **`examples/api/`** — Client Python (`httpx`) beserta unit test `MockTransport` untuk latihan API v2.0 (lihat `examples/api/README.md`).
+- **`examples/templates/`** — Template siap pakai untuk jalur Business Analysis, RapidStart, dan Capstone: `brd-ringkas.md`, `gap-fit-matrix.csv`, `uat-test-script.csv`, `sample-customers.csv`, `sample-vendors.csv`, dan `sample-items.csv` (lihat `examples/templates/README.md`).
+- **`examples/al/`** — Kerangka proyek extension AL demo (`MYP`, `runtime` `18.0`, `app.json`, `.vscode/launch.json` dengan placeholder `<TENANT_ID>`/`<ENV>`, `ruleset.json`, table/page extension, event subscriber, permission set, dan test codeunit). Seluruh kode AL berstatus **Belum dikompilasi** hingga diuji di sandbox milikmu.

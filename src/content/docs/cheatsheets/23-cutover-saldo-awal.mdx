@@ -1,0 +1,35 @@
+---
+title: "Cutover saldo awal"
+bc_version_verified: "29.x"
+last_verified: "2026-12-04"
+level: Intermediate
+sidebar:
+  order: 23
+tableOfContents: false
+---
+
+<div class="bc-cheatsheet">
+
+Untuk **cutover saldo awal di company baru (CRONUS sandbox)**. Gunakan satu akun **Opening Balance / Suspense** (`Direct Posting = true`) sebagai lawan seluruh jurnal pembuka agar Control Account tidak ganda dan saldo akhir **Suspense = `0`**.
+
+| Urutan | Cakupan | Jurnal & field kunci | Lawan & verifikasi |
+| --- | --- | --- | --- |
+| **1. G/L Non-Kontrol** | Aset/kewajiban non-subledger, ekuitas (tanpa A/R, A/P, Bank, Inv, FA) | **General Journal** (`Account Type = G/L Account`, `Direct Posting = true`) | Lawan **Suspense Account**; tanggal cutover H-1 *go-live*. |
+| **2. Open A/R** | Faktur/retur piutang terbuka (**1 baris per dokumen**) | **Sales / General Journal** (`Customer`, `Document Type`, `Due Date`) | Lawan **Suspense**; `Direct Posting = false` di akun A/R. |
+| **3. Open A/P** | Tagihan/retur utang terbuka (**1 baris per dokumen**) | **Purchase / General Journal** (`Vendor`, `Document Type`, `Due Date`) | Lawan **Suspense**; `Direct Posting = false` di akun A/P. |
+| **4. Saldo Bank** | Rekening bank per akhir rekonsiliasi terakhir | **General Journal** (`Account Type = Bank Account`) | Lawan **Suspense**; membentuk *Bank Account Ledger Entry*. |
+| **5. Stok Awal** | Kuantitas & nilai persediaan awal | **Item Journal** (`Positive Adjmt.`, `Location`, `Unit Cost`, *Tracking*) | Reklasifikasi *Inventory Adjmt. Account* ke **Suspense** bila perlu. |
+| **6. Fixed Assets** | Harga perolehan & akumulasi penyusutan historis | **FA G/L Journal** (`Acquisition Cost` & `Depreciation`) | Pastikan *G/L Integration* aktif; lawan **Suspense**. |
+| **7. Finalisasi** | Rekonsiliasi total & penguncian akun kontrol | Bandingkan *Trial Balance* vs *Aging/Bank/Valuation/FA Book Value* | Pastikan **Suspense = `0`**; kunci **`Direct Posting = false`** di Control Account. |
+
+**Aturan anti-dobel:** Jangan mengisi saldo A/R, A/P, Bank, Inventory, atau FA di langkah #1 sekaligus di langkah #2–#6. Selalu jalankan **Preview Posting** di tiap batch sebelum **Post**.
+
+Panduan: [2.18 Cutover saldo awal](/02-intermediate/18-cutover-saldo-awal/) · Prasyarat master: [2.8 RapidStart](/02-intermediate/08-rapidstart/). Verifikasi dokumen; cutover sandbox belum dijalankan.
+
+## Sumber resmi
+
+- [Chart of Accounts & Direct Posting](https://learn.microsoft.com/en-us/dynamics365/business-central/finance-setup-chart-accounts).
+- [Work with General Journals](https://learn.microsoft.com/en-us/dynamics365/business-central/ui-work-general-journals).
+- [Post fixed asset transactions](https://learn.microsoft.com/en-us/dynamics365/business-central/fa-how-post).
+
+</div>

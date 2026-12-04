@@ -44,6 +44,10 @@ function getMermaidConfig() {
         lineColor: readCssValue(styles, '--bc-accent', defaults.accent),
         secondaryColor: readCssValue(styles, '--bc-surface-2', defaults.surface2),
         tertiaryColor: readCssValue(styles, '--bc-surface', defaults.surface),
+        edgeLabelBackground: readCssValue(styles, '--bc-surface', defaults.surface),
+        textColor: readCssValue(styles, '--bc-text', defaults.text),
+        nodeBorder: readCssValue(styles, '--bc-accent', defaults.accent),
+        clusterBkg: readCssValue(styles, '--bc-surface', defaults.surface),
       },
     },
   };

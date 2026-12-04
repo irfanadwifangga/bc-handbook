@@ -1,0 +1,32 @@
+{
+  "id": "<APP_ID_GUID>",
+  "name": "MYP Demo Extension",
+  "publisher": "MYP Demo Publisher",
+  "version": "1.0.0.0",
+  "brief": "Contoh kerangka extension AL demo prefix MYP untuk latihan BC 29.x di sandbox CRONUS.",
+  "description": "Status: Belum dikompilasi. Cocokkan symbols dan ganti <APP_ID_GUID> sebelum compile.",
+  "privacyStatement": "",
+  "EULA": "",
+  "help": "",
+  "url": "",
+  "logo": "",
+  "dependencies": [],
+  "screenshots": [],
+  "platform": "29.0.0.0",
+  "application": "29.0.0.0",
+  "idRanges": [
+    {
+      "from": 50100,
+      "to": 50149
+    }
+  ],
+  "resourceExposurePolicy": {
+    "allowDebugging": true,
+    "allowDownloadingSource": true,
+    "includeSourceInSymbolFile": true
+  },
+  "runtime": "18.0",
+  "features": [
+    "NoImplicitWith"
+  ]
+}

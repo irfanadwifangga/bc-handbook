@@ -1,7 +1,7 @@
 ---
 title: "Capstone — Spreadsheet-to-BC"
 bc_version_verified: "29.x"
-last_verified: "2026-11-19"
+last_verified: "2026-12-04"
 level: Expert
 sidebar:
   order: 7
@@ -12,6 +12,10 @@ sidebar:
 ## Prasyarat
 
 E1–E6, Basic/Intermediate, sandbox terisolasi dan owner simulasi. Angka waktu adalah perkiraan belajar, bukan estimasi proyek. Baca [Track 3B](/03-expert/integrasi-api/).
+
+Untuk memulai lebih cepat, gunakan paket starter di repositori lokal:
+- Template BA & data dummy CRONUS di `examples/templates/` (`brd-ringkas.md`, `gap-fit-matrix.csv`, `uat-test-script.csv`, `sample-customers.csv`, `sample-vendors.csv`, `sample-items.csv`; baca `examples/templates/README.md`).
+- Contoh client Python (`httpx`) dan test `MockTransport` di `examples/api/` (baca `examples/api/README.md`).
 
 ## Langkah
 

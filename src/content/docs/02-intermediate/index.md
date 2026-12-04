@@ -1,13 +1,13 @@
 ---
 title: Intermediate
 bc_version_verified: "29.x"
-last_verified: "2026-11-18"
+last_verified: "2026-12-04"
 sidebar:
   order: 0
 level: Intermediate
 ---
 
-Tujuh belas modul konfigurasi dan otomasi tersedia. Selesaikan [Basic](/01-basic/) sebelum mengubah setup pada salinan CRONUS di sandbox.
+Delapan belas modul konfigurasi dan otomasi tersedia. Selesaikan [Basic](/01-basic/) sebelum mengubah setup pada salinan CRONUS di sandbox.
 
 1. [2.1 Setup inti](./01-setup-inti/)
 2. [2.2 Posting Groups dan VAT](./02-posting-groups/)
@@ -26,6 +26,7 @@ Tujuh belas modul konfigurasi dan otomasi tersedia. Selesaikan [Basic](/01-basic
 15. [2.15 Audit dan tata kelola data](./15-audit-governance/)
 16. [2.16 Assisted Setup dan Manual Setup](./16-assisted-manual-setup/)
 17. [2.17 Penagihan dan arus kas](./17-penagihan-arus-kas/)
+18. [2.18 Migrasi saldo awal (Cutover)](./18-cutover-saldo-awal/)
 
 Gunakan [cheatsheet Configuration Worksheet](/cheatsheets/14-configuration-worksheet/) dan [M1–M10](/latihan/intermediate/) untuk praktik terarah. Materi Intercompany dan Consolidation tersedia di [Modul Opsional](/05-modul-opsional/05-cost-accounting-consolidation/).
 

@@ -1,7 +1,7 @@
 ---
 title: "3A.3 Process mapping as-is dan to-be"
 bc_version_verified: "29.x"
-last_verified: "2026-11-18"
+last_verified: "2026-12-04"
 level: Expert
 sidebar:
   order: 3
@@ -17,6 +17,28 @@ Gambarkan alur, keputusan dan perpindahan tanggung jawab secara konsisten.
 ## Konsep singkat
 
 As-is mencatat proses yang diamati; to-be mengusulkan perubahan untuk tujuan bisnis. Swimlane memisahkan role pemilik langkah. Setiap keputusan memerlukan kondisi serta cabang, dan setiap handoff memerlukan input/output. Contoh teks di bawah adalah model simulasi, bukan pengamatan proses perusahaan nyata.
+
+### Contoh alur Order-to-Cash (To-Be) di BC
+
+```mermaid
+flowchart TD;
+  S1["Sales: Customer / Sales Quote"];
+  D1{"Quote disetujui?"};
+  S1R["Sales: Revisi Quote atau tutup"];
+  S2["Sales: Convert ke Sales Order & Release"];
+  S3["Warehouse: Warehouse Shipment / Post Ship"];
+  D2{"Pengiriman selesai?"};
+  S4["Finance: Post Sales Invoice (AR & G/L)"];
+  S5["Finance: Cash Receipt Journal & Apply Entries"];
+  S1 --> D1;
+  D1 -->|Tidak| S1R;
+  D1 -->|Ya| S2;
+  S2 --> S3;
+  S3 --> D2;
+  D2 -->|Parsial| S3;
+  D2 -->|Penuh| S4;
+  S4 --> S5;
+```
 
 ## Langkah di BC
 

@@ -321,6 +321,12 @@ starlight-theme-select select { width: auto; }
   height: auto;
   margin: 0 auto;
 }
+.bc-mermaid-wrapper .labelBkg,
+.bc-mermaid-wrapper .edgeLabel,
+.bc-mermaid-wrapper .edgeLabel p {
+  background-color: var(--bc-surface);
+  color: var(--bc-text);
+}
 
 /* Usulan layout desktop; belum diterapkan. */
 @media screen and (min-width: 72rem) {

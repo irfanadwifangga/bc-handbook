@@ -1,0 +1,6 @@
+ID,Kebutuhan,Modul,Status,Fitur BC,Catatan/solusi,Prioritas,Effort
+R01,"Vendor demo memiliki ID unik dan data wajib konsisten",Purchasing,Fit?,"Vendor Card / Configuration Template","Review field wajib, No. Series, dan pencegahan duplikasi saat impor",High,S
+R02,"PO di atas 1.000 LCY demo memerlukan approval sebelum Release",Purchasing,Gap-Config?,"Workflow / Approval User Setup","Uji requester, approver, batas nilai, dan skenario reject di sandbox",High,M
+R03,"Gudang dapat menerima sebagian kuantitas PO (partial receipt)",Inventory,Fit?,"Purchase Order / Qty. to Receive","Uji pesan 5 unit lalu terima 2 unit dan cek Posted Purchase Receipt",High,S
+R06,"Dimension Department wajib diisi pada transaksi akun latihan",Finance,Gap-Config?,"Dimensions / Default Dimensions","Set Code Mandatory pada akun uji; uji transaksi kosong ditolak",High,M
+R10,"Kode alasan pembelian terstruktur wajib sebelum request approval",Purchasing,Gap-Custom?,"Perlu inspeksi field / app terpasang","Evaluasi standar/konfigurasi dulu sebelum membuat FS-001 dan PTE demo",Medium,L

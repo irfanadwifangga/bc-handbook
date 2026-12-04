@@ -1,0 +1,108 @@
+---
+title: "2.18 Migrasi saldo awal (Cutover)"
+bc_version_verified: "29.x"
+last_verified: "2026-12-04"
+level: Intermediate
+sidebar:
+  order: 18
+---
+
+import CheatBox from '../../../components/CheatBox.astro';
+import CheatGroup from '../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Susun urutan migrasi saldo awal (*cutover*) ke company baru di Business Central menggunakan **Opening Balance / Suspense Account** agar saldo Control Account pada buku besar tidak terhitung ganda dan tetap cocok dengan setiap subledger. Semua uji coba contoh dilakukan pembelajar pada salinan CRONUS sandbox.
+
+## Konsep singkat
+
+Pada operasional normal Business Central, akun kontrol buku besar (*Control Account*) untuk **Piutang (A/R)**, **Utang (A/P)**, **Bank**, **Inventory**, dan **Fixed Assets** di **Chart of Accounts** memiliki pengaturan **`Direct Posting = false`** (*No*). Pengaturan ini memastikan saldo akun kontrol hanya terbentuk otomatis dari posting subledger melalui **Posting Groups** sehingga rincian subledger selalu sama dengan saldo G/L.
+
+Jika saat migrasi saldo awal kamu memposting saldo akun kontrol lewat jurnal Trial Balance G/L **dan** memposting ulang lewat jurnal subledger, saldo akun kontrol akan menjadi ganda. Untuk mencegahnya, gunakan satu akun perantara **Opening Balance / Suspense Account** (akun G/L bertipe `Posting` dengan `Direct Posting = true`). Setiap jurnal pembuka—baik akun G/L non-kontrol maupun tiap subledger—diposting melawan akun Suspense ini. Karena neraca saldo awal dari sistem lama seimbang, setelah seluruh tujuh langkah selesai diposting, saldo netto akhir **Suspense Account harus bernilai `0`**.
+
+```mermaid
+flowchart TD;
+  S0["0. Master Layer 1-4 & Akun Suspense Siap"];
+  S1["1. G/L Non-Kontrol (Direct Posting = true) vs Suspense"];
+  S2["2. Open A/R Customer (per Faktur) vs Suspense"];
+  S3["3. Open A/P Vendor (per Tagihan) vs Suspense"];
+  S4["4. Saldo Bank (General Journal) vs Suspense"];
+  S5["5. Stok Awal (Item Journal Positive Adjmt. + Unit Cost)"];
+  S6["6. Fixed Assets (FA G/L Journal Acquisition & Depr.)"];
+  S7["7. Rekonsiliasi Subledger = G/L, Suspense = 0, Kunci Direct Posting = false"];
+  S0 --> S1;
+  S1 --> S2;
+  S1 --> S3;
+  S1 --> S4;
+  S1 --> S5;
+  S1 --> S6;
+  S2 --> S7;
+  S3 --> S7;
+  S4 --> S7;
+  S5 --> S7;
+  S6 --> S7;
+```
+
+## Langkah di BC
+
+1. **Trial Balance G/L akun non-kontrol:** Setelah master data Layer 1–4 tersedia ([2.8 RapidStart](/02-intermediate/08-rapidstart/)), buat akun **Opening Balance / Suspense** (`Direct Posting = true`). Melalui **General Journals**, posting saldo akhir sistem lama pada tanggal cutover (umumnya satu hari sebelum *go-live*) hanya untuk akun **non-kontrol** (misalnya biaya dibayar di muka, akrual, modal disetor, laba ditahan, serta saldo laba rugi tahun berjalan bila cutover tengah tahun) dengan `Direct Posting = true` dan akun lawan ke **Suspense Account**. Kecualikan akun kontrol A/R, A/P, Bank, Inventory, dan Fixed Assets dari tahap ini.
+2. **Open A/R (Customer) per faktur terbuka:** Buka **Sales Journals** atau **General Journals**, pilih `Account Type = Customer`, lalu masukkan **satu baris per faktur pelanggan yang masih terbuka** (bukan satu nilai total gabungan). Isi `Document Type = Invoice` (atau `Credit Memo` untuk kredit terbuka), `Document No.` referensi lama, `Due Date` asli, serta `Bal. Account No.` ke **Suspense Account**. Posting ini membentuk *Customer Ledger Entries* terbuka sekaligus mengisi akun kontrol piutang lewat *Customer Posting Group*; pastikan `Direct Posting` pada akun G/L piutang tertutup (`false`).
+3. **Open A/P (Vendor) per tagihan terbuka:** Melalui **Purchase Journals** atau **General Journals**, pilih `Account Type = Vendor` dan masukkan **satu baris per tagihan pemasok terbuka** (`Document Type = Invoice` atau `Credit Memo`, nomor dokumen referensi, dan `Due Date` asli) dengan `Bal. Account No.` ke **Suspense Account**. Pastikan `Direct Posting` pada akun G/L utang tetap tertutup (`false`) agar *Vendor Ledger Entries* dan G/L selalu cocok.
+4. **Saldo awal Bank:** Pada **General Journals**, pilih `Account Type = Bank Account`, pilih rekening bank yang terhubung ke *Bank Account Posting Group*, isi saldo akhir rekonsiliasi terakhir per tanggal cutover, dan arahkan `Bal. Account No.` ke **Suspense Account**. Posting ini menghasilkan *Bank Account Ledger Entry* awal untuk proses **Bank Account Reconciliation** sekaligus memperbarui akun G/L Bank terkait.
+5. **Stok awal via Item Journal:** Buka **Item Journals**, pilih `Entry Type = Positive Adjmt.`, lalu isi `Item No.`, `Location Code`, `Quantity`, dan `Unit Cost` historis. Jika item menggunakan *Lot* atau *Serial No.*, lengkapi nomor pelacakan lewat **Item Tracking Lines** sebelum posting. Karena *Item Journal* mengkredit *Inventory Adjmt. Account* sesuai *General Posting Setup*, pastikan saldo lawan penyesuaian stok tersebut direklasifikasi ke **Suspense Account** (atau diarahkan sesuai setup cutover yang disetujui) agar saldo Inventory di G/L dan *Inventory Valuation* tetap cocok tanpa selisih.
+6. **Fixed Assets via FA G/L Journal:** Pastikan kartu **Fixed Asset** sudah terhubung ke *Depreciation Book* (dengan *G/L Integration* aktif) dan *FA Posting Group*. Buka **FA G/L Journals**, masukkan baris `FA Posting Type = Acquisition Cost` untuk nilai perolehan historis dan baris `FA Posting Type = Depreciation` (bernilai kredit/negatif) untuk akumulasi penyusutan hingga tanggal cutover, lalu arahkan akun lawan ke **Suspense Account** (atau gunakan *Insert FA Bal. Account* sesuai pemetaan cutover). Jangan memposting saldo FA langsung ke akun kontrol FA di General Journal. Untuk detail pengelolaan aset selanjutnya, lihat [2.6 Fixed Assets dan proses periodik](/02-intermediate/06-fixed-assets-periodic/).
+7. **Verifikasi Control Account vs Subledger & kunci `Direct Posting = false`:** Cocokkan saldo tiap akun kontrol di **Chart of Accounts / Trial Balance** dengan laporan subledgernya (*Customer/Vendor Summary Aging*, *Bank Account Ledger Entries*, *Inventory Valuation*, dan *Fixed Asset - Book Value*). Pastikan saldo akhir **Opening Balance / Suspense Account = `0`**. Terakhir, periksa seluruh akun kontrol piutang, utang, inventory, bank, dan fixed asset lalu kunci kembali **`Direct Posting = false`** (*No*) sebelum pengguna operasional mulai bertransaksi.
+
+## Contoh praktik
+
+- **Kondisi awal** — Di salinan CRONUS sandbox, neraca cutover sederhana terdiri atas Piutang Customer demo `1.200 LCY`, Saldo Bank demo `1.200 LCY`, Stok Awal Item demo `5` unit × `Unit Cost 100 LCY` (`500 LCY`), dan Ekuitas Modal `2.900 LCY`.
+- **Langkah** — Gunakan **Preview Posting** di tiap jurnal sandbox: (1) posting Ekuitas kredit `2.900 LCY` vs debit **Suspense** `2.900 LCY`; (2) posting satu faktur terbuka Customer `1.200 LCY` vs kredit **Suspense**; (3) posting saldo Bank `1.200 LCY` vs kredit **Suspense**; (4) posting `Item Journal` (`Positive Adjmt.` `5` unit @ `100 LCY`) dan reklasifikasi *Inventory Adjmt. Account* ke kredit **Suspense** `500 LCY`.
+- **Hasil yang diharapkan** — Total piutang, bank, dan persediaan pada *Trial Balance* sama persis dengan laporan subledger (`1.200`, `1.200`, `500`), saldo akun **Suspense = `0`**, dan seluruh Control Account berstatus `Direct Posting = false`.
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Prinsip Suspense">
+
+- Semua saldo awal melawan **Opening Balance / Suspense**.
+- Saldo akhir akun **Suspense wajib `0`**.
+
+</CheatGroup>
+
+<CheatGroup label="Urutan & jurnal">
+
+- **G/L non-kontrol** → **Customer/Vendor** (per faktur) → **Bank**.
+- **Item Journal** (`Positive Adjmt.` + `Unit Cost`) → **FA G/L Journal**.
+
+</CheatGroup>
+
+<CheatGroup label="Kunci Control Account">
+
+- Jangan posting G/L langsung ke Control Account.
+- Verifikasi subledger vs G/L, lalu kunci `Direct Posting = false`.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Memasukkan saldo akun kontrol (A/R, A/P, Bank, Inventory, FA) di jurnal Trial Balance G/L sekaligus mempostingnya lagi lewat jurnal subledger sehingga saldo G/L menjadi ganda, mengunggah piutang atau utang sebagai satu angka gabungan tanpa perincian per faktur terbuka, membiarkan `Direct Posting = true` pada akun kontrol setelah cutover, atau lupa memeriksa bahwa saldo akhir akun **Suspense** benar-benar `0`.
+:::
+
+## Latihan terkait
+
+[M9 — Configuration Worksheet](/latihan/intermediate/m9-rapidstart/) · [Cheatsheet #23 — Cutover Saldo Awal](/cheatsheets/23-cutover-saldo-awal/) · [2.8 Configuration Worksheet dan RapidStart](/02-intermediate/08-rapidstart/).
+
+## Sumber resmi
+
+- [Set up the Chart of Accounts](https://learn.microsoft.com/en-us/dynamics365/business-central/finance-setup-chart-accounts).
+- [Migrate business data](https://learn.microsoft.com/en-us/dynamics365/business-central/across-migrate-business-data).
+- [Work with General Journals](https://learn.microsoft.com/en-us/dynamics365/business-central/ui-work-general-journals).
+- [Count, adjust, and reclassify inventory](https://learn.microsoft.com/en-us/dynamics365/business-central/inventory-how-count-adjust-reclassify).
+- [Post fixed asset transactions](https://learn.microsoft.com/en-us/dynamics365/business-central/fa-how-post).
+- [Set up bank accounts](https://learn.microsoft.com/en-us/dynamics365/business-central/bank-how-setup-bank-accounts).
+
+Verifikasi berdasarkan dokumentasi resmi; langkah dan hasil belum dieksekusi penulis pada tenant BC. Cocokkan izin, lokalisasi dan extension pada sandbox sebelum praktik.

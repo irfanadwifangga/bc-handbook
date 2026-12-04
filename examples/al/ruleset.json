@@ -1,0 +1,31 @@
+{
+  "name": "MYP Demo Ruleset",
+  "description": "Contoh ruleset kualitas kode AL (CodeCop, UICop, PerTenantExtensionCop) untuk latihan sandbox CRONUS.",
+  "rules": [
+    {
+      "id": "AA0008",
+      "action": "Error",
+      "justification": "CodeCop: wajib memakai tanda kurung pada pemanggilan fungsi/prosedur."
+    },
+    {
+      "id": "AA0215",
+      "action": "Warning",
+      "justification": "CodeCop: ikuti konvensi penamaan file objek AL."
+    },
+    {
+      "id": "AW0006",
+      "action": "Warning",
+      "justification": "UICop: field dan action pada page wajib memiliki ToolTip yang jelas."
+    },
+    {
+      "id": "PTE0001",
+      "action": "Error",
+      "justification": "PerTenantExtensionCop: ID objek harus berada di rentang PTE yang diizinkan (50100..50149)."
+    },
+    {
+      "id": "PTE0002",
+      "action": "Error",
+      "justification": "PerTenantExtensionCop: gunakan prefix/affix demo MYP secara konsisten pada objek dan field."
+    }
+  ]
+}

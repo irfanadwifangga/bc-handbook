@@ -1,0 +1,4 @@
+externalKey,number,displayName,countryRegionCode,currencyCode,paymentTermsCode,customerPostingGroup,genBusPostingGroup,vatBusPostingGroup
+EXT-CUST-001,MYP-C001,"Toko Nusantara Demo",ID,,30D,DOMESTIC,DOMESTIC,DOMESTIC
+EXT-CUST-002,MYP-C002,"CV Sinar Harapan Demo",ID,,14D,DOMESTIC,DOMESTIC,DOMESTIC
+EXT-CUST-003,MYP-C003,"PT Dagang Sejahtera Demo",ID,USD,30D,FOREIGN,EXPORT,EXPORT

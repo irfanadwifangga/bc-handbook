@@ -1,7 +1,7 @@
 ---
 title: "Configuration Worksheet / RapidStart"
 bc_version_verified: "29.x"
-last_verified: "2026-12-02"
+last_verified: "2026-12-04"
 level: Intermediate
 sidebar:
   order: 14
@@ -10,18 +10,18 @@ tableOfContents: false
 
 <div class="bc-cheatsheet">
 
-Untuk **company baru di sandbox CRONUS** (bukan impor rutin produksi). Samakan versi BC, schema & extensions; salin package bawaan sebelum diubah.
+Untuk **company baru sandbox CRONUS** (bukan impor rutin produksi). Samakan versi BC, schema & extensions; salin package bawaan sebelum diubah.
 
 | Layer (Parent → Child) | Tabel & ID utama | Prasyarat wajib |
 | --- | --- | --- |
-| **1. Referensi Dasar** | Countries (`9`), Post Codes (`225`), Currencies (`4`/`330`), UoM (`204`), No. Series (`308`/`309`), Pay. Terms (`3`), Pay/Ship (`289`/`10`), Loc (`14`), Dim (`348`/`349`), Salesperson (`13`) | Upload pertama; tanpa dependensi master utama. |
-| **2. Akun, PG & Matriks** | `G/L Account (15)` → PG (`92/93/94/250/251/323/324/277`) → Matriks (`252`, `325`, `5813`) | `G/L Account (15)` wajib sebelum Posting Group & Matriks. |
-| **3. Master Utama** | `Customer (18)`, `Vendor (23)`, `Item (27)` → `Item UoM (5404)`, `Bank Account (270)` | **Cust:** PG `92/250/323`, Terms/Pay, Country, No. Series, Curr, Loc, Salesperson. **Vend:** PG `93/250/323`, Terms/Pay, Country, No. Series, Curr, Purchaser. **Item:** UoM `204`, PG `251/324/94`, Cat `5722`, No. Series (`5404` pasca `27`). **Bank:** PG `277` (`15`), Curr, Country, No. Series. |
-| **4. Relasi Anak** | `Default Dimension (352)`, `Ship-to Address (222)`, `Order Address (224)`, `Item Vendor (99)` | Apply setelah header Layer 3 & `Dim Value (349)` ada. |
+| **1. Referensi** | Countries (`9`), Post Codes (`225`), Curr (`4`/`330`), UoM (`204`), No. Series (`308`/`309`), Terms (`3`), Pay/Ship (`289`/`10`), Loc (`14`), Dim (`348`/`349`), Salesperson (`13`) | Upload pertama; tanpa dependensi master. |
+| **2. Akun & PG** | `G/L (15)` → PG (`92/93/94/250/251/323/324/277`, `FA 5606`), `FA Class/Loc/Depr` (`5607/5609/5611`) → Matriks (`252/325/5813`), `FA Subclass (5608)` | `15` sebelum PG/Matriks; `5607` & `5606` sebelum `5608`. |
+| **3. Master** | `Cust (18)`, `Vend (23)`, `Item (27)` → `Item UoM (5404)`, `Bank (270)`, `Fixed Asset (5600)` | **Cust/Vend:** PG (`92/93`, `250/323`), Terms/Pay, Country, No. Series, Curr. **Item:** `204`, `251/324/94`, `5722`, No. Series (`5404` pasca `27`). **Bank:** `277` (`15`), Curr, Country. **FA:** `5607/5608/5609`, No. Series. |
+| **4. Anak** | `Default Dim (352)`, `Ship-to (222)`, `Order Addr (224)`, `Item Vendor (99)`, `FA Depr. Book (5612)` | Pasca header L3, `Dim Value (349)`, `5611` & `5606`. |
 
-**Alur:** **Worksheet** → **Assign Package** → `Include Field` & atur `Processing Order` (tabel `8613` induk→anak; field `8616` urutan validasi) → export Excel/`.rapidstart` → import → cek `No. of Package Errors` (`Show Error`) → **Validate** → **Apply**. **Template** = default record; **Questionnaire** (`Apply Answers`) wajib review manual.
+**Alur:** **Worksheet** → **Assign Package** → `Include Field` & `Processing Order` (tabel `8613` induk→anak; field `8616` validasi) → export → import → cek `No. of Package Errors` (`Show Error`) → **Validate** → **Apply**. **Template** = default; **Questionnaire** wajib review manual.
 
-**Aturan kritis:** `Get Related Tables` bisa melewatkan relasi bersyarat (`WHERE`) & tabel anak (`5404`). **Jangan** aktifkan `Create Missing Codes` pada Posting Group (membuat grup kosong tanpa G/L). Biarkan `Validate Field` aktif & `Skip Table Triggers` nonaktif untuk master baru; hindari posted ledger.
+**Aturan & error field (`Show Error`):** `Get Related Tables` bisa melewatkan filter `WHERE` & `5404`. Hindari `Create Missing Codes` pada PG; aktifkan `Validate Field`, matikan `Skip Table Triggers`; hindari posted ledger. Error: `... does not exist` (induk L1–L2 belum di-apply/typo); `Base/Item UoM (5404)` (apply `27` & `204` dulu + cek order `8616`); `No. Series` / `Dim Value (349)` (cek `Manual Nos.` / unggah dimensi dulu; `Direct Posting` cutover: [2.18 Cutover](/02-intermediate/18-cutover-saldo-awal/)).
 
 Panduan: [2.8 RapidStart](/02-intermediate/08-rapidstart/) · Latihan: [M9](/latihan/intermediate/m9-rapidstart/). Verifikasi dokumen; migrasi sandbox belum dijalankan.
 

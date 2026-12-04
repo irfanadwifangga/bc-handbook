@@ -1,12 +1,12 @@
 ---
 title: Cheatsheets
 bc_version_verified: "29.x"
-last_verified: "2026-12-02"
+last_verified: "2026-12-04"
 sidebar:
   order: 0
 ---
 
-Dua puluh satu cheatsheet disusun dalam empat kategori: **Operasional & Setup**, **Business Analysis & Rilis**, **Integrasi & API**, serta **AL Developer** (#01–#10, #12–#22). Padanan butir #11 (Glosarium ID ↔ EN) tersedia di halaman [Glosarium](/glosarium/). Gunakan contoh hanya di sandbox CRONUS; verifikasi sandbox tetap diperlukan untuk kode AL, signature event, dan nomor objek lokal.
+Dua puluh dua cheatsheet disusun dalam empat kategori: **Operasional & Setup**, **Business Analysis & Rilis**, **Integrasi & API**, serta **AL Developer** (#01–#10, #12–#23). Padanan butir #11 (Glosarium ID ↔ EN) tersedia di halaman [Glosarium](/glosarium/). Gunakan contoh hanya di sandbox CRONUS; verifikasi sandbox tetap diperlukan untuk kode AL, signature event, dan nomor objek lokal.
 
 ## Operasional & Setup
 
@@ -16,6 +16,7 @@ Dua puluh satu cheatsheet disusun dalam empat kategori: **Operasional & Setup**,
 - [Posting Groups Matrix](./04-posting-groups-matrix/) — kombinasi General, VAT, Customer/Vendor, Inventory, dan Bank Posting Groups.
 - [Setup Checklist](./06-setup-checklist/) — urutan kerja awal company demo dari konteks hingga uji transaksi.
 - [Configuration Worksheet / RapidStart](./14-configuration-worksheet/) — alur inisialisasi company baru; latihan terkait [M9](/latihan/intermediate/m9-rapidstart/).
+- [Cutover Saldo Awal](./23-cutover-saldo-awal/) — urutan posting saldo awal G/L non-kontrol, subledger, bank, stok, dan FA via akun Suspense.
 - [Pre-Posting Checklist](./07-pre-posting-checklist/) — sepuluh titik pemeriksaan transaksi sebelum melakukan Post dan Preview Posting.
 - [Troubleshooting Error Umum](./05-troubleshooting-error/) — pola gejala error posting, dimension, No. Series, permission, hingga HTTP 401/403.
 - [Nomor Objek Penting](./08-nomor-objek-penting/) — daftar ID tabel master, dokumen, ledger, dan codeunit posting standar BC.

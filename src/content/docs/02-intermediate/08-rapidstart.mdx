@@ -1,7 +1,7 @@
 ---
 title: "2.8 Configuration Worksheet dan RapidStart"
 bc_version_verified: "29.x"
-last_verified: "2026-12-02"
+last_verified: "2026-12-04"
 level: Intermediate
 sidebar:
   order: 8
@@ -29,12 +29,13 @@ flowchart TD;
   L1B["Layer 1b: UoM (204), No. Series (308/309), Terms/Methods (3/289/10)"];
   L1C["Layer 1c: Locations (14), Dimensions (348/349), Salesperson (13)"];
   L2A["Layer 2a: G/L Account (15)"];
-  L2B["Layer 2b: Posting Groups (92, 93, 94, 250, 251, 323, 324, 277)"];
-  L2C["Layer 2c: Matriks Setup - General (252), VAT (325), Inventory (5813)"];
+  L2B["Layer 2b: Posting Groups (92, 93, 94, 250, 251, 323, 324, 277, FA 5606), FA Class (5607), FA Loc (5609), Depr. Book (5611)"];
+  L2C["Layer 2c: Matriks Setup (252, 325, 5813) & FA Subclass (5608)"];
   L3A["Layer 3a: Customer (18) & Vendor (23)"];
   L3B["Layer 3b: Item (27) --> Item UoM (5404)"];
   L3C["Layer 3c: Bank Account (270)"];
-  L4["Layer 4: Default Dim (352), Ship-to (222), Order Addr (224), Item Vendor (99)"];
+  L3D["Layer 3d: Fixed Asset (5600)"];
+  L4["Layer 4: Default Dim (352), Ship-to (222), Order Addr (224), Item Vendor (99), FA Depr. Book (5612)"];
   L1A --> L2A;
   L1B --> L2A;
   L1C --> L2A;
@@ -43,9 +44,11 @@ flowchart TD;
   L2C --> L3A;
   L2C --> L3B;
   L2C --> L3C;
+  L2C --> L3D;
   L3A --> L4;
   L3B --> L4;
   L3C --> L4;
+  L3D --> L4;
 ```
 
 1. **Layer 1 — Referensi Dasar (tanpa dependensi ke master utama):**
@@ -54,17 +57,32 @@ flowchart TD;
    - Dimensi analisis: **Dimension** (`348`) diikuti **Dimension Value** (`349`).
 2. **Layer 2 — Chart of Accounts, Posting Groups, & Matriks:**
    - Upload **G/L Account** (`15`) terlebih dahulu karena menjadi target pemetaan akun di Posting Group dan Matriks.
-   - Lanjutkan ke tabel kelompok Posting Group: **Customer Posting Group** (`92`), **Vendor Posting Group** (`93`), **Inventory Posting Group** (`94`), **Gen. Business Posting Group** (`250`), **Gen. Product Posting Group** (`251`), **VAT Business Posting Group** (`323`), **VAT Product Posting Group** (`324`), dan **Bank Account Posting Group** (`277`).
-   - Baru isi **Matriks Setup**: **General Posting Setup** (`252`, kombinasi `250` × `251`), **VAT Posting Setup** (`325`, kombinasi `323` × `324`), dan **Inventory Posting Setup** (`5813`, kombinasi `14` × `94`) setelah `G/L Account` dan Posting Group tersedia.
+   - Lanjutkan ke tabel kelompok Posting Group dan referensi aset tetap: **Customer Posting Group** (`92`), **Vendor Posting Group** (`93`), **Inventory Posting Group** (`94`), **Gen. Business Posting Group** (`250`), **Gen. Product Posting Group** (`251`), **VAT Business Posting Group** (`323`), **VAT Product Posting Group** (`324`), **Bank Account Posting Group** (`277`), serta **FA Posting Group** (`5606`), **FA Class** (`5607`), **FA Location** (`5609`), dan **Depreciation Book** (`5611`).
+   - Baru isi **Matriks Setup & Subclass**: **General Posting Setup** (`252`, kombinasi `250` × `251`), **VAT Posting Setup** (`325`, kombinasi `323` × `324`), **Inventory Posting Setup** (`5813`, kombinasi `14` × `94`), serta **FA Subclass** (`5608`, merujuk `FA Class` `5607` dan default `FA Posting Group` `5606`) setelah `G/L Account` dan Posting Group tersedia.
 3. **Layer 3 — Master Data Utama (prasyarat wajib per tabel):**
    - **Customer (`18`):** wajib merujuk `Customer Posting Group` (`92`), `Gen. Business Posting Group` (`250`), `VAT Business Posting Group` (`323`), `Payment Terms` (`3`), `Payment Method` (`289`), `Country/Region` (`9`), `No. Series` (`308`/`309`), `Currency` (`4`), `Location` (`14`), dan `Salesperson/Purchaser` (`13`).
    - **Vendor (`23`):** wajib merujuk `Vendor Posting Group` (`93`), `Gen. Business Posting Group` (`250`), `VAT Business Posting Group` (`323`), `Payment Terms` (`3`), `Payment Method` (`289`), `Country/Region` (`9`), `No. Series` (`308`/`309`), `Currency` (`4`), dan `Salesperson/Purchaser` (`13` untuk Purchaser).
    - **Item (`27`):** wajib merujuk `Unit of Measure` (`204` untuk *Base Unit of Measure*), `Gen. Product Posting Group` (`251`), `VAT Product Posting Group` (`324`), `Inventory Posting Group` (`94`), `Item Category` (`5722`), dan `No. Series` (`308`/`309`); setelah header `Item` terbentuk, upload **Item Unit of Measure (`5404`)** untuk konversi satuan per item.
    - **Bank Account (`270`):** wajib merujuk `Bank Account Posting Group` (`277` yang sudah terhubung ke `G/L Account` `15`), `Currency` (`4`), `Country/Region` (`9`), dan `No. Series` (`308`/`309`).
+   - **Fixed Asset (`5600`):** wajib merujuk `FA Class` (`5607`), `FA Subclass` (`5608` yang difilter oleh `FA Class`), `FA Location` (`5609`), `No. Series` (`308`/`309`), serta `Dimension Value` (`349`) jika memakai dimensi global; nilai buku dan posting group per buku penyusutan disimpan di tabel anak `FA Depreciation Book` (`5612`).
 4. **Layer 4 — Relasi Anak & Lanjutan:**
-   - **Default Dimension (`352`)** setelah record Customer/Vendor/Item/Bank dan `Dimension Value` (`349`) ada.
+   - **Default Dimension (`352`)** setelah record Customer/Vendor/Item/Bank/Fixed Asset dan `Dimension Value` (`349`) ada.
    - **Ship-to Address (`222`)** setelah `Customer` (`18`); **Order Address (`224`)** setelah `Vendor` (`23`).
    - **Item Vendor (`99`)** setelah `Item` (`27`) dan `Vendor` (`23`) sama-sama terbentuk.
+   - **FA Depreciation Book (`5612`)** setelah `Fixed Asset` (`5600`), `Depreciation Book` (`5611`), dan `FA Posting Group` (`5606`) tersedia.
+
+### Troubleshooting Error Field RapidStart
+
+Saat meninjau **No. of Package Errors** → **Config. Package Records** → **Show Error**, enam pesan berikut paling sering muncul ketika mengunggah Excel atau menjalankan **Apply Package**:
+
+| Error / Field di Config. Package Records | Penyebab utama | Perbaikan yang aman |
+| --- | --- | --- |
+| `"The ... does not exist"` (mis. Country, PG, FA Class, Location) | Tabel induk di Layer 1–2 belum di-apply, atau kode di Excel salah ketik/berbeda spasi. | Perbaiki urutan **Processing Order** (`8613`) agar induk di-apply dulu, atau samakan kode di Excel dengan master referensi. |
+| `"Gen. Prod. Posting Group must have a value"` | Kolom `Gen. Prod. Posting Group` pada `Item` (`27`) atau baris transaksi kosong saat `Validate Field` aktif. | Isi kode `Gen. Prod. Posting Group` (`251`) yang valid di Excel; jangan matikan `Validate Field` untuk item baru agar integrasi G/L tetap lengkap. |
+| `"Base Unit of Measure"` / `"Item Unit of Measure"` | Satuan belum ada di `Unit of Measure` (`204`), atau baris `Item Unit of Measure` (`5404`) diimpor sebelum header `Item` (`27`). | Upload `Unit of Measure` (`204`) di Layer 1, lalu `Item` (`27`) sebelum `Item Unit of Measure` (`5404`); samakan **Processing Order** field (`8616`). |
+| `"No. Series"` | Nomor primer dikosongkan tanpa default `No. Series` di tabel Setup, atau diisi manual padahal `Manual Nos.` nonaktif. | Terapkan tabel Setup terkait lebih dulu, atau aktifkan `Manual Nos.` pada `No. Series Line` (`309`) jika nomor diisi eksplisit di Excel. |
+| `"Direct Posting"` (error/peringatan saat saldo awal atau akun kontrol) | Akun kontrol subledger (Piutang, Utang, Inventory, Bank, FA) memakai `Direct Posting = false`, atau paket mencoba memposting jurnal ke akun kontrol secara langsung. | Saat cutover saldo awal, ikuti pola **Opening Balance / Suspense Account** pada panduan [2.18 Migrasi saldo awal (Cutover)](/02-intermediate/18-cutover-saldo-awal/) agar saldo subledger dan G/L tidak dobel. |
+| `"Dimension Value"` / `"Default Dimension"` | `Dimension Value` (`349`) belum ada/nonaktif, header fitur *Dimensions as Columns* tidak persis sama, atau melanggar aturan *Code Mandatory* / *Same Code*. | Upload `Dimension` (`348`) & `Dimension Value` (`349`) di Layer 1 sebelum `Default Dimension` (`352`) atau master Layer 3; samakan kode dimensi persis dengan master. |
 
 ## Langkah di BC
 
@@ -110,8 +128,8 @@ flowchart TD;
 
 <CheatGroup label="Urutan upload (Layer 1–4)">
 
-- **L1–L2**: Referensi → `G/L Account (15)` → Posting Group → Matriks (`252/325/5813`).
-- **L3–L4**: `Customer/Vendor/Item/Bank` → `Item UoM (5404)`, `Default Dim (352)`, alamat & `Item Vendor (99)`.
+- **L1–L2**: Referensi → `G/L Account (15)` → Posting Group & FA Setup (`5606/5607/5609/5611`) → Matriks (`252/325/5813`) & `FA Subclass (5608)`.
+- **L3–L4**: `Customer/Vendor/Item/Bank/FA (5600)` → `Item UoM (5404)`, `Default Dim (352)`, `FA Depr. Book (5612)`, alamat & `Item Vendor (99)`.
 
 </CheatGroup>
 

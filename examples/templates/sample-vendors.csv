@@ -1,0 +1,4 @@
+externalKey,number,displayName,countryRegionCode,currencyCode,paymentTermsCode,vendorPostingGroup,genBusPostingGroup,vatBusPostingGroup
+EXT-VEND-001,MYP-V001,"Pemasok Kertas Demo",ID,,30D,DOMESTIC,DOMESTIC,DOMESTIC
+EXT-VEND-002,MYP-V002,"Distribusi Logistik Demo",ID,,14D,DOMESTIC,DOMESTIC,DOMESTIC
+EXT-VEND-003,MYP-V003,"Global Supply Demo",US,USD,30D,FOREIGN,EXPORT,EXPORT

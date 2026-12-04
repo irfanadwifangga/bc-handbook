@@ -1,0 +1,4 @@
+externalKey,number,displayName,type,baseUnitOfMeasureCode,inventoryPostingGroup,genProdPostingGroup,vatProdPostingGroup
+EXT-ITEM-001,MYP-I001,"Kertas A4 Demo 80gsm",Inventory,PCS,FINISHED,RETAIL,STANDARD
+EXT-ITEM-002,MYP-I002,"Tinta Printer Demo Hitam",Inventory,PCS,FINISHED,RETAIL,STANDARD
+EXT-ITEM-003,MYP-I003,"Jasa Pengiriman Lokal Demo",Service,HOUR,,SERVICES,STANDARD
