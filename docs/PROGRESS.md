@@ -4,9 +4,9 @@
 
 ---
 
-## Ringkasan status terkini — 2026-12-04
+## Ringkasan status terkini — 2026-12-07
 
-- Konten Fase 5.0–5.9, seluruh track Expert (3A BA, 3B API, 3D Admin & DevOps), seluruh Jalur AL Developer (AL-1, AL-2, AL-3), **18 modul Intermediate** (termasuk **2.18 Migrasi saldo awal (Cutover)**, relasi Fixed Asset `5600`/`5612` & tabel error field RapidStart di `08-rapidstart.mdx` / `#14`), folder **`05-modul-opsional/`** (7 modul opsional + indeks), **5 halaman diagram Mermaid** terpasang dengan perbaikan kontras edge label, folder **`examples/templates/`** & **`examples/al/`**, serta **22 cheatsheet** terkelompok rapi di sidebar & indeks dalam 4 kategori (`Operasional & Setup`, `Business Analysis & Rilis`, `Integrasi & API`, `AL Developer`; `#01–#10`, `#12–#23`, dan `#11` di Glosarium), 35 latihan/capstone, glosarium, referensi, dan progress tracker (36 checkbox aktual) telah terpasang tanpa tautan rusak atau kebocoran data rahasia.
+- Konten Fase 5.0–5.9, seluruh track Expert (3A BA, 3B API, 3C Admin & DevOps berurut di sidebar), seluruh Jalur AL Developer (AL-1, AL-2, AL-3), **18 modul Intermediate** (termasuk **2.18 Migrasi saldo awal (Cutover)**, relasi Fixed Asset `5600`/`5612` & tabel error field RapidStart di `08-rapidstart.mdx` / `#14`), folder **`05-modul-opsional/`** (7 modul opsional + indeks), **5 halaman diagram Mermaid** terpasang dengan perbaikan kontras edge label, folder **`examples/templates/`** & **`examples/al/`**, serta **22 cheatsheet** terkelompok rapi di sidebar & indeks dalam 4 kategori (`Operasional & Setup`, `Business Analysis & Rilis`, `Integrasi & API`, `AL Developer`; `#01–#10`, `#12–#23`, dan `#11` di Glosarium), 35 latihan/capstone, glosarium, referensi, dan progress tracker (36 checkbox aktual) telah terpasang tanpa tautan rusak atau kebocoran data rahasia.
 - U1–U6 selesai; `mermaid-loader.js` & `custom.css` terverifikasi merender 5 diagram SVG nyata (`08-rapidstart`, `18-cutover-saldo-awal`, `02-posting-groups`, `08-konsep-posting`, `03-process-mapping`) dengan kontras WCAG AA di dark & light mode, PDF A4 `#14` & `#23` masing-masing `1 halaman`, dan audit penuh lulus pada **720 tes Playwright** + **36 pemindaian Axe (0 violations)** (CLI `lighthouse` belum tersedia).
 - `FlowPlayer`, `BCEcosystemDiagram` (SVG + Panzoom + fullscreen native), dan `ReferenceVideo` sudah tersedia. `public/favicon.svg` sudah dilacak Git. Konfigurasi deploy **Vercel** (`astro.config.mjs` dengan `SITE_URL` / `VERCEL_PROJECT_PRODUCTION_URL`, `docs/DEPLOYMENT.md`) serta panduan kompilasi sandbox AL (`docs/AL-SANDBOX-CHECKLIST.md` dan paket demo `examples/al/` berstatus `Belum dikompilasi`) sudah tersedia.
 - Verifikasi terakhir: build **160 halaman** + Pagefind (`160 HTML files`), 3 tes Bun, 0 tautan internal/aset rusak di `dist/`, 0 rahasia kredensial/emoji/`⚠️` liar, dan **159 file konten** `.md/.mdx` memiliki metadata `bc_version_verified` 29.x & `last_verified` lengkap. Tidak ada push/deploy otomatis.
@@ -29,6 +29,13 @@
 - [x] **5.9** — Audit: link rusak, `last_verified`, data rahasia, uji mobile
 
 ## Log
+
+### Pengurutan Sidebar Expert (3A, 3B, 3C) — 2026-12-07
+
+- **`astro.config.mjs`:** Mengubah grup `Expert` dari `autogenerate` (yang sebelumnya mengurutkan folder berdasarkan abjad sehingga `admin-devops` muncul sebelum `business-analysis`) menjadi daftar subgrup eksplisit: `Expert` → `Business Analysis` → `Integrasi & API` → `Admin & DevOps` tanpa mengubah URL.
+- **Penomoran `3D` → `3C`:** Memperbarui judul dan penomoran di `src/content/docs/03-expert/admin-devops/` (`index.md`, `01`–`05` menjadi `3C.1`–`3C.5`), `src/content/docs/03-expert/index.md`, dan rujukan di `src/content/docs/cheatsheets/13-ai-agent-safety-checklist.mdx`.
+- **Verifikasi nyata:** `REMAINING_3D: 0`, `git diff --check` exit `0`, `bun test` (`3 pass`), `bun run build` (`160` halaman + Pagefind), cek sidebar Brave (`EXPERT_SIDEBAR`: `Business Analysis` 3A.1–3A.9 → `Integrasi & API` 3B.1–3B.8 → `Admin & DevOps` 3C.1–3C.5), dan PDF A4 `13-ai-agent-safety-checklist` (`pages=1`).
+- Commit message: `fix: order Expert sidebar tracks as 3A, 3B, 3C`
 
 ### Cutover Saldo Awal, Relasi RapidStart FA, Diagram Mermaid & Template Examples — 2026-12-04
 

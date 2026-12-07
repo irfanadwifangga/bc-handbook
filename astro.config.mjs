@@ -24,7 +24,15 @@ export default defineConfig({
         { label: 'Orientasi', items: [{ autogenerate: { directory: '00-orientasi' } }] },
         { label: 'Basic', items: [{ autogenerate: { directory: '01-basic' } }] },
         { label: 'Intermediate', items: [{ autogenerate: { directory: '02-intermediate' } }] },
-        { label: 'Expert', items: [{ autogenerate: { directory: '03-expert' } }] },
+        {
+          label: 'Expert',
+          items: [
+            { label: 'Expert', slug: '03-expert' },
+            { label: 'Business Analysis', items: [{ autogenerate: { directory: '03-expert/business-analysis' } }] },
+            { label: 'Integrasi & API', items: [{ autogenerate: { directory: '03-expert/integrasi-api' } }] },
+            { label: 'Admin & DevOps', items: [{ autogenerate: { directory: '03-expert/admin-devops' } }] },
+          ],
+        },
         {
           label: 'AL Developer',
           items: [
