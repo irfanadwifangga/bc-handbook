@@ -1,0 +1,18 @@
+{
+  "_sumber": "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/tenant-admin-center-manage-consumption-billing",
+  "_diperiksa": "2026-12-11",
+  "_catatan": "Tarif Copilot Credits per event bisa berubah. Cocokkan dengan halaman sumber sebelum memakai angka ini untuk anggaran.",
+  "sales_order_agent": {
+    "analyze_email": 2,
+    "attachment_no_data": 2,
+    "attachment_with_data": 5,
+    "check_availability": 5,
+    "quote_create_update": 5,
+    "order_create_update": 5,
+    "generate_response": 2
+  },
+  "payables_agent": {
+    "process_invoice": 50,
+    "process_invoice_line": 5
+  }
+}

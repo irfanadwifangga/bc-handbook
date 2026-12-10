@@ -1,0 +1,11 @@
+id,agen,kategori,skenario,expected,status,field_benar,field_total,field_dikoreksi,intervensi,menit_review,jenis_gagal,events,catatan
+SOA-01,sales_order_agent,normal,"Email rapi dari contact terdaftar, 2 item dengan nomor item jelas","Sales quote 2 baris, qty & UoM benar, email balasan menunggu review",Belum dijalankan,,,,,,,,
+SOA-02,sales_order_agent,normal,"Email dengan PO terlampir (PDF), 3 item","Quote 3 baris dari isi PDF, External Document No. terisi",Belum dijalankan,,,,,,,,
+SOA-03,sales_order_agent,tepi,Deskripsi item ambigu (cocok ke 2 item berbeda),"Agen meminta klarifikasi atau reviewer memilih item, bukan menebak diam-diam",Belum dijalankan,,,,,,,,
+SOA-04,sales_order_agent,tepi,Email customer diteruskan staf internal,Agen memakai alamat penerus; reviewer memakai Use another contact,Belum dijalankan,,,,,,,,
+SOA-05,sales_order_agent,tepi,Customer membalas untuk mengubah qty setelah quote terkirim,"Quote yang sama diperbarui, bukan quote baru",Belum dijalankan,,,,,,,,
+PAY-01,payables_agent,normal,"Faktur PDF rapi, vendor terdaftar, 3 baris, ada PO terbuka","Draft 3 baris cocok ke baris PO, tanpa warning",Belum dijalankan,,,,,,,,
+PAY-02,payables_agent,tepi,Faktur dari vendor yang belum terdaftar,Agen berhenti dan meminta bantuan; vendor baru (jika dibuat) berstatus blocked,Belum dijalankan,,,,,,,,
+PAY-03,payables_agent,tepi,Harga faktur melebihi E-Document Matching Difference %,Warning Price difference muncul di draft,Belum dijalankan,,,,,,,,
+PAY-04,payables_agent,tepi,Nota kredit vendor yang merujuk faktur terposting,"Draft bertipe Purchase Credit Memo, Applies-to terisi atau diberi warning",Belum dijalankan,,,,,,,,
+PAY-05,payables_agent,tepi,Email tanpa lampiran PDF,Tidak diproses otomatis; muncul sebagai task yang butuh perhatian manual,Belum dijalankan,,,,,,,,
