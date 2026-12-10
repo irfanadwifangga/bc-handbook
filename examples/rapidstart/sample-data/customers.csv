@@ -1,0 +1,8 @@
+No.,Name,Address,Phone No.,E-Mail,Country/Region Code,Customer Posting Group,Gen. Bus. Posting Group,Payment Terms Code,AREA,RELASI
+C-DEMO-001,Toko Nusantara Demo,Jl. Contoh No. 1,0721-000001,admin@nusantara-demo.example,ID,DOMESTIK,DOMESTIK,30D,SUMATERA,NONAFILIASI
+C-DEMO-002,CV Sinar Demo,Jl. Contoh Kawasan Pergudangan Terpadu Blok C-12 No. 45 RT 001 RW 002 Kelurahan Demo Kecamatan Contoh Kota Bandar Lampung,0721-000002 ext 10 / 0812-0000-0002 (WA),info@sinar-demo.example,ID,DOMESTIK,DOMESTIK,30D,SUMATERA,NONAFILIASI
+C-DEMO-003,PT Email Salah Demo,Jl. Contoh No. 3,0721-000003,"budi@@demo,example",ID,DOMESTIK,DOMESTIK,30D,JAWA,AFILIASI
+C-DEMO-004,UD Dimensi Kosong Demo,Jl. Contoh No. 4,0721-000004,ud@dimensi-demo.example,ID,DOMESTIK,DOMESTIK,14D,JAWA,
+C-DEMO-005,Toko NA Demo,Jl. Contoh No. 5,0721-000005,toko@na-demo.example,ID,DOMESTIK,DOMESTIK,#N/A,SUMATERA,NONAFILIASI
+C-DEMO-006,Toko Spasi Demo,Jl. Contoh No. 6,0721-000006,toko@spasi-demo.example,ID,DOMESTIK ,DOMESTIK,30D,SUMATERA,10
+C-DEMO-003,PT Duplikat Demo,Jl. Contoh No. 7,0721-000007,dup@duplikat-demo.example,ID,DOMESTIK,DOMESTIK,30D,JAWA,NONAFILIASI

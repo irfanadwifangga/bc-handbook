@@ -1,0 +1,36 @@
+---
+title: "Pre-Upload Data Checklist (RapidStart)"
+bc_version_verified: "29.x"
+last_verified: "2026-12-11"
+level: Intermediate
+sidebar:
+  order: 24
+tableOfContents: false
+---
+
+<div class="bc-cheatsheet">
+
+Pakai sebelum **Import** Excel/CSV ke Configuration Package. Butir gagal = perbaiki **file sumber**, jangan matikan validasi.
+
+| # | Kategori | Pemeriksaan | Cara cepat |
+| --- | --- | --- | --- |
+| 1 | Struktur | Template dari **export package**; header tidak diubah. | Bandingkan dengan export terbaru. |
+| 2 | Dimensi | **Dimension Value** ada di dimensi yang benar, tidak ada nilai dimensi lain yang nyasar. | Filter per *Dimension Code* vs daftar nilai sah. |
+| 3 | Dimensi | Dimensi wajib (*Code Mandatory*) terisi di semua Customer/Vendor/Item. | Filter kolom dimensi = kosong. |
+| 4 | Item | **Type** diputuskan per skenario; landed cost → pertimbangkan **Item Charge**. | Review item non-Inventory dengan finance. |
+| 5 | Item | Template & **No. Series** per jenis item benar; Item Reference setelah Item. | Cek `Data Template` di package. |
+| 6 | Format | Panjang teks ≤ batas field (`Name`, `Address`, `Phone No.`, `E-Mail`). | `=LEN()`; pecah ke `Address 2`. |
+| 7 | Format | Tanpa `#N/A`/`#REF!`, rumus aktif, atau sel kosong di kolom wajib. | Find `#`; Paste Values. |
+| 8 | Format | Email valid (pisah `;`); kode tanpa spasi awal/akhir. | Filter `@@`/`,`; `=TRIM(UPPER())`. |
+| 9 | FA | Tanggal berformat **Date** (bukan serial 5 digit), sesuai Region user. | Tanggal tidak tampil sebagai angka. |
+| 10 | FA | FA Class = class Subclass; FA Posting Group = default Subclass. | Lookup Subclass. |
+| 11 | Relasi | Kode relasi (PG, Payment Terms, UoM, `Vendor No.`) sudah ada; upload ikut **Layer 1–4**. | Cek export kode referensi; #14. |
+| 12 | Sesudah | Jumlah record sumber = BC; sampel card dicek. | Bandingkan *count* per tabel. |
+
+**Otomatis:** `examples/rapidstart/precheck.py` mengecek butir 2–3 dan 6–11 dari CSV dan mencetak urutan upload; butir lain tetap review manusia, dan script tidak menggantikan **Show Error**/**Validate** di BC. Panduan: [2.8b](/02-intermediate/08b-rapidstart-kendala-lapangan/) · Latihan: [M11](/latihan/intermediate/m11-rapidstart-precheck/).
+
+## Sumber resmi
+
+- [Apply configuration packages](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/apply-company-configuration-packages) · [About item types](https://learn.microsoft.com/en-us/dynamics365/business-central/inventory-about-item-types).
+
+</div>

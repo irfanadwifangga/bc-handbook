@@ -1,0 +1,425 @@
+{
+  "_catatan": "Nilai max_len adalah titik awal untuk latihan. Cocokkan dengan sandbox kamu sendiri (lihat README.md) sebelum dipakai untuk data nyata.",
+  "date_formats": [
+    "%Y-%m-%d",
+    "%d/%m/%Y"
+  ],
+  "dimension_values_file": "reference/dimension-values.csv",
+  "dimensions": {
+    "AREA": {
+      "allowed": [
+        "JAWA",
+        "SUMATERA"
+      ]
+    },
+    "SALESCHANNEL": {
+      "allowed": [
+        "10",
+        "20",
+        "30"
+      ]
+    },
+    "RELASI": {
+      "allowed": [
+        "AFILIASI",
+        "NONAFILIASI"
+      ]
+    }
+  },
+  "tables": {
+    "customers.csv": {
+      "table": "Customer (18)",
+      "layer": 3,
+      "key": [
+        "No."
+      ],
+      "columns": {
+        "No.": {
+          "type": "code",
+          "max_len": 20,
+          "required": true
+        },
+        "Name": {
+          "type": "text",
+          "max_len": 100,
+          "required": true
+        },
+        "Address": {
+          "type": "text",
+          "max_len": 100
+        },
+        "Phone No.": {
+          "type": "text",
+          "max_len": 30
+        },
+        "E-Mail": {
+          "type": "email",
+          "max_len": 80
+        },
+        "Country/Region Code": {
+          "type": "code",
+          "max_len": 10,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "Country/Region"
+            }
+          }
+        },
+        "Customer Posting Group": {
+          "type": "code",
+          "max_len": 20,
+          "required": true,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "Customer Posting Group"
+            }
+          }
+        },
+        "Gen. Bus. Posting Group": {
+          "type": "code",
+          "max_len": 20,
+          "required": true,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "Gen. Business Posting Group"
+            }
+          }
+        },
+        "Payment Terms Code": {
+          "type": "code",
+          "max_len": 10,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "Payment Terms"
+            }
+          }
+        },
+        "AREA": {
+          "type": "code",
+          "max_len": 20,
+          "required": true,
+          "dimension": "AREA"
+        },
+        "RELASI": {
+          "type": "code",
+          "max_len": 20,
+          "required": true,
+          "dimension": "RELASI"
+        }
+      }
+    },
+    "vendors.csv": {
+      "table": "Vendor (23)",
+      "layer": 3,
+      "key": [
+        "No."
+      ],
+      "columns": {
+        "No.": {
+          "type": "code",
+          "max_len": 20,
+          "required": true
+        },
+        "Name": {
+          "type": "text",
+          "max_len": 100,
+          "required": true
+        },
+        "Address": {
+          "type": "text",
+          "max_len": 100
+        },
+        "Phone No.": {
+          "type": "text",
+          "max_len": 30
+        },
+        "E-Mail": {
+          "type": "email",
+          "max_len": 80
+        },
+        "Country/Region Code": {
+          "type": "code",
+          "max_len": 10,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "Country/Region"
+            }
+          }
+        },
+        "Vendor Posting Group": {
+          "type": "code",
+          "max_len": 20,
+          "required": true,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "Vendor Posting Group"
+            }
+          }
+        },
+        "Gen. Bus. Posting Group": {
+          "type": "code",
+          "max_len": 20,
+          "required": true,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "Gen. Business Posting Group"
+            }
+          }
+        },
+        "Payment Terms Code": {
+          "type": "code",
+          "max_len": 10,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "Payment Terms"
+            }
+          }
+        },
+        "AREA": {
+          "type": "code",
+          "max_len": 20,
+          "required": true,
+          "dimension": "AREA"
+        },
+        "RELASI": {
+          "type": "code",
+          "max_len": 20,
+          "required": true,
+          "dimension": "RELASI"
+        }
+      }
+    },
+    "items.csv": {
+      "table": "Item (27)",
+      "layer": 3,
+      "key": [
+        "No."
+      ],
+      "columns": {
+        "No.": {
+          "type": "code",
+          "max_len": 20,
+          "required": true
+        },
+        "Description": {
+          "type": "text",
+          "max_len": 100,
+          "required": true
+        },
+        "Type": {
+          "type": "option",
+          "required": true,
+          "options": [
+            "Inventory",
+            "Non-Inventory",
+            "Service"
+          ],
+          "review_values": [
+            "Non-Inventory",
+            "Service"
+          ]
+        },
+        "Base Unit of Measure": {
+          "type": "code",
+          "max_len": 10,
+          "required": true,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "Unit of Measure"
+            }
+          }
+        },
+        "Gen. Prod. Posting Group": {
+          "type": "code",
+          "max_len": 20,
+          "required": true,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "Gen. Product Posting Group"
+            }
+          }
+        },
+        "Vendor No.": {
+          "type": "code",
+          "max_len": 20,
+          "relation": {
+            "file": "vendors.csv",
+            "key": "No."
+          }
+        }
+      }
+    },
+    "fixed-assets.csv": {
+      "table": "Fixed Asset (5600)",
+      "layer": 3,
+      "category": 4,
+      "key": [
+        "No."
+      ],
+      "columns": {
+        "No.": {
+          "type": "code",
+          "max_len": 20,
+          "required": true
+        },
+        "Description": {
+          "type": "text",
+          "max_len": 100,
+          "required": true
+        },
+        "FA Class Code": {
+          "type": "code",
+          "max_len": 10,
+          "required": true,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "FA Class"
+            }
+          }
+        },
+        "FA Subclass Code": {
+          "type": "code",
+          "max_len": 10,
+          "required": true,
+          "relation": {
+            "file": "reference/fa-subclasses.csv",
+            "key": "Code"
+          }
+        },
+        "FA Location Code": {
+          "type": "code",
+          "max_len": 10,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "FA Location"
+            }
+          }
+        }
+      },
+      "lookups": [
+        {
+          "column": "FA Class Code",
+          "start": "FA Subclass Code",
+          "severity": "ERROR",
+          "path": [
+            {
+              "file": "reference/fa-subclasses.csv",
+              "key": "Code",
+              "take": "FA Class Code"
+            }
+          ],
+          "message": "FA Subclass ini milik FA Class lain."
+        }
+      ]
+    },
+    "fa-depreciation-books.csv": {
+      "table": "FA Depreciation Book (5612)",
+      "layer": 4,
+      "category": 4,
+      "key": [
+        "FA No.",
+        "Depreciation Book Code"
+      ],
+      "columns": {
+        "FA No.": {
+          "type": "code",
+          "max_len": 20,
+          "required": true,
+          "relation": {
+            "file": "fixed-assets.csv",
+            "key": "No."
+          }
+        },
+        "Depreciation Book Code": {
+          "type": "code",
+          "max_len": 10,
+          "required": true,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "Depreciation Book"
+            }
+          }
+        },
+        "FA Posting Group": {
+          "type": "code",
+          "max_len": 20,
+          "required": true,
+          "relation": {
+            "file": "reference/kode-referensi.csv",
+            "key": "Code",
+            "where": {
+              "Tabel": "FA Posting Group"
+            }
+          }
+        },
+        "Depreciation Method": {
+          "type": "option",
+          "required": true,
+          "options": [
+            "Straight-line",
+            "Declining-Balance 1",
+            "Declining-Balance 2",
+            "DB1/SL",
+            "DB2/SL",
+            "User-Defined",
+            "Manual"
+          ]
+        },
+        "Depreciation Starting Date": {
+          "type": "date",
+          "required": true
+        },
+        "No. of Depreciation Years": {
+          "type": "integer",
+          "required": true
+        }
+      },
+      "lookups": [
+        {
+          "column": "FA Posting Group",
+          "start": "FA No.",
+          "severity": "WARNING",
+          "path": [
+            {
+              "file": "fixed-assets.csv",
+              "key": "No.",
+              "take": "FA Subclass Code"
+            },
+            {
+              "file": "reference/fa-subclasses.csv",
+              "key": "Code",
+              "take": "Default FA Posting Group"
+            }
+          ],
+          "message": "Cek lagi apakah memang sengaja berbeda dari default FA Subclass."
+        }
+      ]
+    }
+  }
+}

@@ -18,6 +18,7 @@ Gunakan [studi kasus draft](/03-expert/business-analysis/09-studi-kasus/) sebaga
 - [E4 — API baca](./e4-api-baca/) — S2S, query, paging dan permission.
 - [E5 — API tulis dan posting](./e5-api-tulis/) — draft, ETag, konflik/retry dan bukti posting sandbox.
 - [E6 — Custom API page](./e6-custom-api/) — entity demo, kompilasi pemilik dan CRUD.
+- [E7 — PoC mirroring BC → Microsoft Fabric](./e7-fabric-mirroring/) — setup mirroring sandbox, ukur latensi dan gap FlowField, laporan PoC.
 - [Capstone — Spreadsheet-to-BC](./capstone-spreadsheet-to-bc/) — BRD, gap-fit, setup, importer CSV dan UAT.
 
 Mulai dari [Track 3B](/03-expert/integrasi-api/). Kode AL belum dikompilasi; tes client mock tidak membuktikan koneksi atau transaksi BC berhasil.

@@ -4,3 +4,4 @@ dist/
 .codex-tmp/
 .env
 .env.*
+__pycache__/

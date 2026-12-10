@@ -57,6 +57,7 @@ export default defineConfig({
                 { label: 'Setup Checklist', slug: 'cheatsheets/06-setup-checklist' },
                 { label: 'Configuration Worksheet / RapidStart', slug: 'cheatsheets/14-configuration-worksheet' },
                 { label: 'Cutover Saldo Awal', slug: 'cheatsheets/23-cutover-saldo-awal' },
+                { label: 'Pre-Upload Data Checklist', slug: 'cheatsheets/24-pre-upload-data' },
                 { label: 'Pre-Posting Checklist', slug: 'cheatsheets/07-pre-posting-checklist' },
                 { label: 'Troubleshooting Error Umum', slug: 'cheatsheets/05-troubleshooting-error' },
                 { label: 'Nomor Objek Penting', slug: 'cheatsheets/08-nomor-objek-penting' },
@@ -76,6 +77,7 @@ export default defineConfig({
               items: [
                 { label: 'API & OData', slug: 'cheatsheets/09-api-odata' },
                 { label: 'AL untuk Integrasi', slug: 'cheatsheets/10-al' },
+                { label: 'Power Automate × BC', slug: 'cheatsheets/25-power-automate' },
               ],
             },
             {

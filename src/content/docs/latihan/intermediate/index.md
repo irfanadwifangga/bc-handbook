@@ -7,7 +7,7 @@ sidebar:
 level: Intermediate
 ---
 
-Sepuluh latihan tersedia untuk CRONUS sandbox. Baca [modul Intermediate](/02-intermediate/) dan prasyarat tiap latihan. Gunakan salinan terisolasi untuk percobaan perubahan setup, permissions dan job queue.
+Dua belas latihan tersedia untuk CRONUS sandbox. Baca [modul Intermediate](/02-intermediate/) dan prasyarat tiap latihan. Gunakan salinan terisolasi untuk percobaan perubahan setup, permissions dan job queue.
 
 - [M1 — Posting group debugging](./m1-posting-groups/)
 - [M2 — VAT demo](./m2-vat/)
@@ -19,6 +19,8 @@ Sepuluh latihan tersedia untuk CRONUS sandbox. Baca [modul Intermediate](/02-int
 - [M8 — Permission auditor](./m8-permissions/)
 - [M9 — Configuration Worksheet](./m9-rapidstart/)
 - [M10 — Job Queue debugging](./m10-job-queue/)
+- [M11 — Pre-check data master RapidStart](./m11-rapidstart-precheck/)
+- [M12 — Tiga flow Power Automate dengan error handling](./m12-power-automate/)
 
 ## Bukti kelulusan
 

@@ -1,0 +1,43 @@
+---
+title: "Power Automate × Business Central"
+bc_version_verified: "29.x"
+last_verified: "2026-12-11"
+level: Intermediate
+sidebar:
+  order: 25
+tableOfContents: false
+---
+
+<div class="bc-cheatsheet">
+
+Connector **Business Central** (V3) memanggil REST API BC atas nama pemilik koneksi. Uji di sandbox, kirim ke diri sendiri dulu.
+
+| Kebutuhan | Pakai | Ingat |
+| --- | --- | --- |
+| Record baru/berubah/dihapus | *When a record is created / modified / deleted / changed (V3)* | Output hanya **Row Id** → lanjut *Get record (V3)*. |
+| Tombol di halaman BC | *For a selected record (V3)* (instant) | Batasi lewat `Page or table`: `TABLE36`, `PAGE21,PAGE22`. |
+| Event proses (release SO/PO) | *When a business event occurs (V3)* | **Preview**; company kosong = semua company. |
+| Approval lewat Power Automate | *When a … approval is requested (V3)* | Template approval ikut muncul di daftar Workflows BC. |
+| Ambil data | *Find records (V3)* + `$filter`/`$top`; *Find one record (V3)* | Default 1000 record; filter **case sensitive**. |
+| Link / kartu Teams | *Get url (V3)*, *Get adaptive card (V3)* | Cocok untuk notifikasi. |
+| Tulis / jalankan action | *Create / Update / Delete record*, *Run action (V3)* | Cek dulu sebelum create; jangan retry buta. |
+
+| Batasan | Nilai / perilaku |
+| --- | --- |
+| Perubahan massal | **> 1.000 record dalam 30 detik** (online) → notifikasi kumpulan → flow **tidak terpicu**. |
+| Throttling | **300 panggilan / 60 detik** per koneksi. |
+| Ukuran record | Harus **< 8 MB**; error *response … too large*. |
+| Autentikasi | Tanpa service principal / S2S / managed identity; S2S → connector OData. |
+| Lisensi & akses | Admin bisa membatasi; jenis lisensi untuk automated flow: ⚠️ verifikasi dengan admin. |
+
+**Error handling:** scope `Try` → scope `Catch` dengan *Configure run after* = `Failed`, `TimedOut`; di `Catch`, filter `result('Try')` yang `status` = `Failed`. Retry **exponential** untuk gangguan sementara.
+
+**Ekspresi:** `formatDateTime(utcNow(),'yyyy-MM-dd')` · `convertFromUtc(utcNow(),'SE Asia Standard Time','yyyy-MM-dd')` (WIB) · filter `status eq 'Open' and dueDate lt @{…}` (`salesInvoices`) · `workflow()?['run']?['name']`.
+
+Panduan: [2.11b Power Automate](/02-intermediate/11b-power-automate/) · Latihan: [M12](/latihan/intermediate/m12-power-automate/).
+
+## Sumber resmi
+
+- [Connector reference](https://learn.microsoft.com/en-us/connectors/dynamicssmbsaas/) · [Troubleshoot flows](https://learn.microsoft.com/en-us/dynamics365/business-central/across-flow-troubleshoot).
+
+</div>

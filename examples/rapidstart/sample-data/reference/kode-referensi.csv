@@ -1,0 +1,19 @@
+Tabel,Code
+Country/Region,ID
+Customer Posting Group,DOMESTIK
+Vendor Posting Group,DOMESTIK
+Gen. Business Posting Group,DOMESTIK
+Gen. Product Posting Group,RETAIL
+Gen. Product Posting Group,BIAYA
+Payment Terms,14D
+Payment Terms,30D
+Unit of Measure,PCS
+Unit of Measure,RIM
+Unit of Measure,JOB
+FA Class,BERWUJUD
+FA Class,NONFISIK
+FA Location,KANTOR
+FA Location,GUDANG
+Depreciation Book,KOMERSIAL
+FA Posting Group,KOMPUTER
+FA Posting Group,KENDARAAN

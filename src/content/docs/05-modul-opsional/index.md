@@ -7,7 +7,7 @@ sidebar:
   order: 0
 ---
 
-Bagian ini berisi tujuh modul opsional dan lanjutan untuk kebutuhan implementasi di luar modul inti [Basic](/01-basic/) dan [Intermediate](/02-intermediate/). Pelajari sesuai domain proyek, skenario analisis gap-fit, atau rencana integrasi AI di lingkungan kerja kamu.
+Bagian ini berisi delapan modul opsional dan lanjutan untuk kebutuhan implementasi di luar modul inti [Basic](/01-basic/) dan [Intermediate](/02-intermediate/). Pelajari sesuai domain proyek, skenario analisis gap-fit, atau rencana integrasi AI di lingkungan kerja kamu.
 
 1. [5.1 Manufacturing: BOM, Routing, dan Production Order](./01-manufacturing/)
 2. [5.2 Warehouse Management: Location, Bin, dan Directed Put-away & Pick](./02-warehouse/)
@@ -16,6 +16,7 @@ Bagian ini berisi tujuh modul opsional dan lanjutan untuk kebutuhan implementasi
 5. [5.5 Cost Accounting, Intercompany, dan Consolidation](./05-cost-accounting-consolidation/)
 6. [5.6 Lokalisasi Indonesia di Atas W1](./06-lokalisasi-indonesia/)
 7. [5.7 AI, Autonomous Agents, dan MCP Server](./07-ai-agents-mcp/)
+8. [5.8 Microsoft Fabric dan data Business Central](./08-microsoft-fabric/)
 
 ## Cakupan lisensi dan lingkungan uji
 

@@ -1,0 +1,139 @@
+---
+title: "2.8b RapidStart di lapangan: 5 kategori kendala migrasi master data"
+bc_version_verified: "29.x"
+last_verified: "2026-12-11"
+level: Intermediate
+sidebar:
+  order: 8.5
+---
+
+import CheatBox from '../../../components/CheatBox.astro';
+import CheatGroup from '../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Mengenali lima kategori kendala yang paling sering muncul saat upload master data lewat Configuration Package, tahu **kenapa** tiap kendala terjadi, dan memindahkan sebagian besar pemeriksaannya ke tahap persiapan data sebelum Import. Halaman ini melengkapi [2.8 Configuration Worksheet dan RapidStart](/02-intermediate/08-rapidstart/), yang membahas urutan Layer 1–4 dan cara kerja package.
+
+## Konsep singkat
+
+**Analogi pindahan rumah.** Configuration Package itu kardus pindahan. *Import* = kardus sampai di teras rumah baru (data masuk ke tabel staging package, belum ke tabel BC). *Validate* = petugas mengecek isi kardus terhadap denah rumah. *Apply* = barang benar-benar ditata di ruangan. Lemari harus masuk sebelum baju (tabel induk sebelum anak), dan barang yang ukurannya tidak muat pintu (teks terlalu panjang) pasti ditolak, sebagus apa pun kardusnya.
+
+Pelajaran terbesar dari lapangan: **sebagian besar error RapidStart sebenarnya masalah data sumber, bukan masalah BC.** Kalau data mentah langsung di-import, error baru terlihat di **Show Error** satu per satu. Lebih murah menyaring dulu di Excel/CSV.
+
+```mermaid
+flowchart LR;
+  A["Data mentah dari sistem lama / Excel klien"] --> B["Cleansing & pre-check (CSV)"];
+  B -->|"0 ERROR"| C["Import ke package"];
+  B -->|"ada ERROR"| A;
+  C --> D["No. of Package Errors → Show Error"];
+  D -->|"ada error"| B;
+  D -->|"0 error"| E["Validate Package"];
+  E --> F["Apply Package"];
+  F --> G["Cek hasil di list/card + rekonsiliasi jumlah record"];
+```
+
+Microsoft juga menegaskan bahwa file Excel untuk Import sebaiknya berasal dari **export Configuration Package** itu sendiri, supaya struktur kolomnya cocok dengan BC. Package juga menyediakan **mapping** nilai lama → nilai baru per field atau per tabel relasi, yang berguna kalau kode di sistem lama berbeda dengan kode di BC.
+
+### Kategori 1 — Salah mapping & kelengkapan dimensi
+
+| Gejala | Kenapa terjadi | Pencegahan & perbaikan |
+| --- | --- | --- |
+| Nilai milik satu dimensi (mis. kode angka channel penjualan `10`, `20`) ikut terdaftar di dimensi lain (mis. `RELASI` yang seharusnya hanya `AFILIASI`/`NONAFILIASI`). | Tabel **Dimension Value** (`349`) memakai kunci gabungan *Dimension Code* + *Code*. Satu baris yang kolom *Dimension Code*-nya salah salin langsung "menyasar" ke dimensi lain, dan BC menerimanya karena kombinasinya memang unik. | Buat daftar nilai yang diizinkan per dimensi sebelum upload. Setelah Apply, filter **Dimension Values** per dimensi dan hapus nilai asing **sebelum** dipakai transaksi. Bahayanya: master yang diisi nilai asing itu tetap lolos validasi. |
+| Kolom dimensi wajib (mis. `AREA`) kosong di sebagian Customer/Vendor. | Data mentah tidak punya atribut itu untuk semua baris. Aturan *Code Mandatory* pada Default Dimension baru menolak saat **posting**, bukan saat master dibuat, jadi masalahnya baru ketahuan saat transaksi pertama. | Tandai kolom dimensi wajib di daftar pre-check. Minta pemilik data mengisi atau menyepakati nilai default **sebelum** upload, jangan diisi asal oleh tim implementasi. |
+
+### Kategori 2 — Tipe & template master Item
+
+| Gejala | Kenapa terjadi | Pencegahan & perbaikan |
+| --- | --- | --- |
+| Item biaya (forwarder, survey, ongkos kirim) diupload sebagai `Service`, lalu harus diganti `Non-Inventory`. | Pemilihan **Type** adalah keputusan proses bisnis, bukan sekadar kolom data. Dokumentasi Microsoft membedakan: `Inventory` untuk barang yang stoknya dilacak penuh; `Non-Inventory` untuk barang fisik yang dipakai tapi tidak dilacak stoknya; `Service` untuk satuan waktu kerja. `Non-Inventory` bisa dipakai di konsumsi assembly/produksi, sedangkan `Service` tidak. Biaya kedua tipe ini dicatat sebagai *Cost Amount (Non-Invtbl.)* dan tidak direkonsiliasi ke G/L seperti item Inventory. | Putuskan tipe item per skenario transaksi **sebelum** upload, dan ubah tipe sebelum ada posting. ⚠️ Verifikasi: aturan kapan **Type** masih bisa diubah setelah ada entry perlu dicoba di sandbox. |
+| No. Series template tidak sesuai dan kolom referensi (Item Reference/barcode) tidak lengkap. | Configuration Template memberi nilai default saat record dibuat. Kalau template menunjuk No. Series yang salah atau Item Reference diupload sebelum Item, hasilnya nomor tidak konsisten atau error relasi. | Tetapkan template dan No. Series per jenis item lebih dulu. Upload **Item Reference** sebagai tabel anak setelah Item ada. |
+
+:::tip[Pertanyaan yang sering terlewat]
+Kalau biaya seperti forwarder, bea masuk, atau survey seharusnya **menambah nilai persediaan barang impor** (*landed cost*), fitur standar BC untuk itu adalah **Item Charge** (`Charge (Item)`), bukan item `Service`/`Non-Inventory`. Item Charge dialokasikan ke receipt sehingga harga pokok barang ikut naik. Keputusannya bisa berbeda per klien, jadi ikuti keputusan yang sudah disepakati tim proyek dan pemilik proses di sisi klien.
+:::
+
+### Kategori 3 — Format data & batas karakter (Customer, Vendor, Ship-to)
+
+| Gejala | Kenapa terjadi | Pencegahan & perbaikan |
+| --- | --- | --- |
+| `Address` atau `Phone No.` gagal saat Apply karena terlalu panjang. | Setiap field BC punya panjang maksimum tetap. Excel tidak tahu batas itu, dan data sistem lama sering menggabungkan beberapa informasi (alamat lengkap + RT/RW, beberapa nomor telepon dengan keterangan) dalam satu sel. | Hitung panjang di Excel (`=LEN(A2)`) atau pakai pre-check. Pecah alamat ke `Address` dan `Address 2`. Simpan nomor kedua di field lain atau di Contact. Pesan error BC menyebut batas panjangnya; pakai angka itu sebagai acuan. |
+| Email ditolak; `#N/A` atau sel kosong ikut terbawa di kolom wajib. | Hasil `VLOOKUP` yang gagal menjadi teks `#N/A` saat disimpan. Email hasil ketik manual sering berisi `@@`, koma, atau spasi. | Ganti rumus dengan nilai (*Paste Values*) sebelum export. Cari `#N/A`, `#REF!`, dan sel kosong di kolom wajib. Untuk beberapa email, pisahkan dengan titik koma. |
+| Kode tidak ditemukan padahal "sama persis". | Spasi tersembunyi di akhir kode (`DOMESTIK␠`), atau perbedaan huruf besar/kecil dari sistem lama. | Bersihkan dengan `=TRIM()` sebelum export. Field bertipe Code di BC disimpan huruf besar. |
+
+### Kategori 4 — Master Fixed Asset & Depreciation Book
+
+| Gejala | Kenapa terjadi | Pencegahan & perbaikan |
+| --- | --- | --- |
+| *Depreciation Starting Date* terbaca sebagai angka (mis. `46023`) dan ditolak. | Excel menyimpan tanggal sebagai angka serial. Kalau kolom berformat *General*/*Number*, atau tanggal hasil rumus disalin sebagai nilai, yang keluar adalah angkanya. Dokumentasi Microsoft juga mengingatkan untuk memeriksa teks yang masuk ke field tanggal dan ketidakcocokan format regional. | Format kolom sebagai *Date* sebelum export dan pakai format tanggal yang sesuai pengaturan Region user yang melakukan import. Cek cepat: tanggal yang benar tidak pernah tampil sebagai lima digit angka. |
+| FA Posting Group tidak cocok dengan kategori aset (FA Class/Subclass). | **FA Subclass** (`5608`) menyimpan default FA Posting Group dan terikat ke satu **FA Class** (`5607`). Kalau baris **FA Depreciation Book** (`5612`) diisi manual dengan posting group lain, akun G/L penyusutan aset ikut salah. | Turunkan FA Posting Group dari Subclass, jangan ketik ulang. Pastikan FA Class di kartu aset sama dengan class milik Subclass-nya. Bedanya harus disengaja dan didokumentasikan. |
+
+### Kategori 5 — Ketergantungan relasi antar tabel (urutan upload)
+
+| Gejala | Kenapa terjadi | Pencegahan & perbaikan |
+| --- | --- | --- |
+| Error `"... does not exist"` saat mengisi `Vendor No.` di Item, Posting Group di Customer, atau akun di Posting Group. | Field tersebut punya *Table Relation* ke tabel induk. Selama **Validate Field** aktif (dan memang sebaiknya aktif), BC menolak nilai yang belum ada di tabel induk. | Ikuti urutan Layer 1–4 di [2.8](/02-intermediate/08-rapidstart/). Atur **Processing Order** antar tabel di package. Untuk relasi antar master di layer yang sama (Item → Vendor), upload Vendor dulu atau kosongkan field relasinya dan isi di tahap kedua. |
+
+## Langkah di BC
+
+1. **Siapkan daftar referensi.** Export kode yang sudah ada di company target (Posting Group, Payment Terms, UoM, Dimension Value, FA Class/Subclass). Ini jadi acuan pre-check.
+2. **Export template dari package**, isi data, lalu bersihkan: *Paste Values*, `TRIM`, format tanggal, pecah teks panjang.
+3. **Pre-check** dengan checklist [#24](/cheatsheets/24-pre-upload-data/) atau script `examples/rapidstart/precheck.py`, ulangi sampai 0 ERROR.
+4. **Import** ke package sesuai urutan layer, lalu cek **No. of Package Errors** → **Config. Package Records** → **Show Error**. Error yang masih muncul di sini biasanya aturan bisnis BC (trigger `OnValidate`, extension) yang memang tidak bisa dideteksi di luar BC.
+5. **Validate**, lalu **Apply**. Rekonsiliasi jumlah record sumber vs hasil di list BC, dan cek beberapa sampel card (dimensi, posting group, tipe item).
+6. **Bersihkan sisa salah mapping** (nilai dimensi asing, tipe item) **sebelum** transaksi pertama. Setelah ada posting, koreksi jauh lebih mahal.
+
+## Contoh praktik
+
+- **Kondisi awal** — Lima file CSV fiktif (Customer, Vendor, Item, Fixed Asset, FA Depreciation Book) berisi 17 error yang sengaja ditanam di kelima kategori.
+- **Langkah** — Jalankan `precheck.py`, baca laporan per kategori, perbaiki salinan file sumber, ulangi sampai 0 ERROR. Kalau sandbox tersedia, import Customer hasil perbaikan ke package latihan dan bandingkan **Package Errors**-nya.
+- **Hasil yang diharapkan** — Laporan bersih, urutan upload induk → anak tercatat, dan kamu bisa menjelaskan kenapa tiap error terjadi. Langkahnya ada di [M11](/latihan/intermediate/m11-rapidstart-precheck/).
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Sebelum Import">
+
+- **Export template dari package**, bukan bikin Excel sendiri.
+- **Paste Values**, `TRIM`, format **Date**, cek `LEN` vs batas field.
+- Daftar **nilai dimensi yang diizinkan** per dimensi.
+
+</CheatGroup>
+
+<CheatGroup label="Keputusan bisnis dulu">
+
+- **Type item** (`Inventory` / `Non-Inventory` / `Service`) diputuskan per skenario transaksi.
+- Biaya yang menambah nilai stok → pertimbangkan **Item Charge**.
+- **FA Posting Group** diturunkan dari **FA Subclass**.
+
+</CheatGroup>
+
+<CheatGroup label="Saat & sesudah Apply">
+
+- Ikuti **Layer 1–4** dan **Processing Order**.
+- **Show Error** → perbaiki **sumber**, bukan matikan validasi.
+- Rekonsiliasi jumlah record dan bersihkan sisa salah mapping **sebelum transaksi pertama**.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Memperbaiki error langsung di package berulang kali tanpa memperbaiki file sumber (error yang sama muncul lagi di upload berikutnya), mematikan **Validate Field** supaya error hilang, menganggap master yang lolos Apply sudah benar padahal dimensinya terisi nilai asing, memilih tipe item tanpa menanyakan skenario transaksinya, dan mengetik ulang FA Posting Group per aset alih-alih menurunkannya dari Subclass.
+:::
+
+## Latihan terkait
+
+[M11 — Pre-check data master RapidStart](/latihan/intermediate/m11-rapidstart-precheck/) · [M9 — Configuration Worksheet](/latihan/intermediate/m9-rapidstart/) · [Cheatsheet #24 — Pre-Upload Data Checklist](/cheatsheets/24-pre-upload-data/) · [Cheatsheet #14 — Configuration Worksheet](/cheatsheets/14-configuration-worksheet/).
+
+## Sumber resmi
+
+- [Apply configuration packages](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/apply-company-configuration-packages) — import dari Excel hasil export package, mapping, Show Error, validasi format tanggal.
+- [Set up company configuration packages](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/set-up-standard-company-configuration-packages) — Validate Field, processing order, configuration templates.
+- [About item types](https://learn.microsoft.com/en-us/dynamics365/business-central/inventory-about-item-types) — perbedaan Inventory, Non-Inventory, dan Service.
+- [Use item charges to account for extra trade costs](https://learn.microsoft.com/en-us/dynamics365/business-central/payables-how-assign-item-charges) — landed cost.
+- [Work with dimensions](https://learn.microsoft.com/en-us/dynamics365/business-central/finance-dimensions).
+
+Lima kategori di halaman ini berasal dari pengalaman migrasi penulis. Semua kode dan nama di contoh sudah diganti dengan data fiktif. Fakta BC diverifikasi ke dokumentasi resmi; langkah di BC belum dieksekusi ulang khusus untuk halaman ini.

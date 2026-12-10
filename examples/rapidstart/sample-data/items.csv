@@ -1,0 +1,7 @@
+No.,Description,Type,Base Unit of Measure,Gen. Prod. Posting Group,Vendor No.
+I-DEMO-001,Kertas A4 Demo,Inventory,RIM,RETAIL,V-DEMO-001
+I-DEMO-002,Tinta Printer Demo,Inventory,PCS ,RETAIL,V-DEMO-099
+I-DEMO-003,Map Plastik Demo,Inventory,LUSIN,RETAIL,V-DEMO-001
+SV-DEMO-001,Biaya Forwarder Demo,Jasa,JOB,BIAYA,
+SV-DEMO-002,Biaya Survey Demo,Service,JOB,BIAYA,
+SV-DEMO-003,Biaya Pengiriman Demo,Non-Inventory,JOB,BIAYA,

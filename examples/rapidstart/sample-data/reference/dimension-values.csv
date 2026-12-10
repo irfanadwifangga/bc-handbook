@@ -1,0 +1,10 @@
+Dimension Code,Code,Name
+AREA,JAWA,Jawa
+AREA,SUMATERA,Sumatera
+SALESCHANNEL,10,Ritel
+SALESCHANNEL,20,Distributor
+SALESCHANNEL,30,Online
+RELASI,AFILIASI,Pihak afiliasi
+RELASI,NONAFILIASI,Pihak non-afiliasi
+RELASI,10,Ritel
+RELASI,20,Distributor

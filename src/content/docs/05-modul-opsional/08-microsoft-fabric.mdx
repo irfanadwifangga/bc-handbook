@@ -1,0 +1,189 @@
+---
+title: "5.8 Microsoft Fabric dan data Business Central"
+bc_version_verified: "29.x"
+last_verified: "2026-12-11"
+level: Expert
+sidebar:
+  order: 8
+---
+
+import CheatBox from '../../../components/CheatBox.astro';
+import CheatGroup from '../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Memahami komponen dasar Microsoft Fabric, membandingkan cara membawa data BC ke Fabric, memahami cara kerja dan batasan **Business Central Mirroring to Fabric** (preview), serta menyusun kriteria evaluasi PoC yang bisa dibaca tim teknis dan manajemen.
+
+## Konsep singkat
+
+### Fabric dalam satu analogi
+
+Bayangkan sebuah **kawasan pergudangan data**:
+
+| Istilah Fabric | Analogi | Penjelasan singkat |
+| --- | --- | --- |
+| **OneLake** | Satu gudang besar untuk seluruh organisasi | Satu data lake logis untuk semua workload Fabric. Data tabular disimpan sebagai **Delta Parquet** (format terbuka), jadi satu salinan data bisa dibaca banyak engine. |
+| **Capacity** (F SKU / trial) | Meteran listrik kawasan | Sumber daya komputasi yang dibayar. Workspace harus terhubung ke capacity aktif. **Trial** Fabric berlaku 60 hari. |
+| **Workspace** | Satu blok gudang per proyek | Tempat item (lakehouse, warehouse, mirrored database, report) dan pengaturan akses. |
+| **Lakehouse** | Rak serbaguna | Menyimpan file dan tabel Delta. Bisa diolah dengan Spark/notebook. |
+| **Warehouse** | Rak khusus tabel rapi | Gudang data relasional dengan T-SQL penuh (bisa tulis). |
+| **SQL analytics endpoint** | Loket baca | Endpoint T-SQL **read-only** yang otomatis tersedia pada lakehouse dan mirrored database, untuk query dan Power BI. |
+| **Mirroring** | Truk yang otomatis mengantar salinan barang | Mereplikasi data dari sistem sumber ke OneLake: snapshot awal, lalu perubahan berikutnya. |
+
+### Pilihan membawa data BC ke Fabric
+
+| Opsi | Cocok untuk | Catatan penting |
+| --- | --- | --- |
+| **BC Mirroring to Fabric** (preview) | BC **online** 29.1+, analitik lintas company, tanpa membangun pipeline sendiri. | Pakai *open mirroring*. Konfigurasi dimulai dari BC, bukan dari menu mirroring Fabric. Status *production-ready preview*. |
+| **API/OData + Data Factory / dataflow / notebook** | Butuh transformasi khusus, filter record, atau BC versi lama. | Kamu yang membangun pipeline, watermark (`lastModifiedDateTime`), dan retry. Data Factory bisa memakai connector OData dengan service principal. Delta load via timestamp **tidak** mendeteksi record yang dihapus. |
+| **Power BI dataflows** | Tim BI yang sudah memakai Power Query. | Bisa incremental refresh dari API BC. |
+| **Export database (BACPAC)** | Historical load satu kali. | Diekspor dari admin center. Bukan sinkronisasi berkelanjutan. |
+| **SQL Server mirroring** | BC **on-premises**. | Mereplikasi tabel SQL fisik, bukan skema multi-company yang dirapikan extension BC. BC mirroring tidak mendukung on-premises atau Docker. |
+| **bc2adls** | Referensi. | Code sample yang secara resmi berstatus *unsupported*. |
+
+> **Fakta vs asumsi:** jangan menganggap "Database Mirroring" Fabric untuk Azure SQL/SQL Server bisa diarahkan langsung ke BC online, karena BC online tidak memberi akses database langsung. Jalur resminya adalah extension BC mirroring (open mirroring) atau API.
+
+### Cara kerja BC Mirroring to Fabric
+
+```mermaid
+flowchart LR;
+  A["BC online 29.1+<br/>extension Mirroring to Fabric"];
+  B["Pilih company + tabel<br/>(manual / paket MS-STD)"];
+  C["Export berkala<br/>(Minutes Between Exports)"];
+  SP["Entra (tenant sama):<br/>service principal BC Fabric Export"];
+  D["Fabric: open mirrored database<br/>schema BusinessCentral"];
+  E["SQL analytics endpoint"];
+  F["Power BI / notebook / pipeline"];
+  A --> B;
+  B --> C;
+  C -->|"snapshot awal + perubahan"| D;
+  SP -.->|"role Contributor di workspace"| D;
+  D --> E;
+  E --> F;
+```
+
+Urutan setup secara garis besar:
+
+1. Di Fabric, buat **Mirrored Database** (open mirroring) di workspace yang terhubung ke capacity aktif atau trial.
+2. Di Entra, buat service principal untuk aplikasi Microsoft **Dynamics 365 Business Central Fabric Export**. Tidak perlu app registration atau client secret sendiri.
+3. Beri service principal itu role **Contributor** di workspace, lewat tombol *Add to workspace* di BC (isi **Object ID**, bukan client ID) atau langsung di Fabric.
+4. Di BC, install extension, beri permission **MS Fabric Mirroring - Admin**, lalu jalankan assisted setup **Connect to Microsoft Fabric (Preview)**.
+5. Pilih **companies** dan **tables**. Bisa memakai paket **MS-STD** (*Microsoft Standard*, berisi daftar tabel standar untuk analitik) atau paket JSON sendiri.
+6. Tunggu **Setup Complete**, lalu klik **Start synchronization**. Menyelesaikan wizard **tidak** otomatis memulai sinkronisasi.
+7. Pantau di **Fabric Synchronization Overview**.
+
+### Perilaku data yang wajib dipahami sebelum membuat laporan
+
+| Perilaku | Dampak ke analitik |
+| --- | --- |
+| Satu tabel Fabric per tabel BC, **gabungan semua company** yang dipilih, dengan kolom penanda company. | Selalu filter atau group per company di query dan model. |
+| Nama tabel default **huruf kecil**, karakter selain huruf/angka/underscore diganti `_`. | `Cust. Ledger Entry` tidak muncul dengan nama aslinya. Cek nama di SQL endpoint dulu. |
+| **FlowField tidak dimirror**, begitu juga **BLOB**. | Field seperti saldo/remaining amount yang dihitung saat runtime harus dihitung ulang dari tabel detail (mis. detailed ledger entries). Ini gap terbesar untuk laporan keuangan. |
+| Tidak bisa memilih field atau memfilter record/periode. | Snapshot awal membawa **semua** record tabel itu. Rencanakan capacity dan jam pelaksanaan. |
+| Record yang dihapus ikut tersinkron (ditandai terhapus). | Lebih lengkap dibanding delta load berbasis timestamp. |
+| Interval default **5 menit** (*Minutes Between Exports*), satu nilai untuk semua tabel. | Near-real-time, bukan real-time. Latensi total juga bergantung volume perubahan. |
+| Maksimal **1.000 tabel** per konfigurasi (manual + paket). | Batas jumlah tabel, bukan jaminan volume data tak terbatas. |
+| Satu mirrored database per **environment BC**; BC dan workspace harus di **tenant Entra yang sama**. | Konsolidasi multi-environment/tenant dilakukan setelahnya di Fabric (ETL, shortcut, external data sharing). |
+| Perubahan skema: tambah kolom didukung; ubah tipe data menghentikan replikasi tabel itu; hapus field = kolom tetap ada tapi nilainya dikosongkan. | Review hasil sinkronisasi setelah upgrade atau perubahan extension. |
+
+### Biaya, keamanan, dan operasi
+
+- **Biaya:** BC tidak menarik biaya tambahan untuk mirroring. Compute replikasi mirroring di Fabric tidak mengonsumsi capacity unit, dan storage mirror punya kuota gratis berbasis capacity. **Query** lewat SQL, Power BI, atau Spark tetap dihitung seperti biasa. Capacity yang di-pause menghentikan replikasi.
+- **Akses:** permission set BC (*Admin / Activate / Read*) hanya mengatur akses di BC. Akses ke data di Fabric diatur terpisah (workspace role, sharing mirrored database, SQL endpoint). Review siapa yang bisa membaca data keuangan di Fabric.
+- **Operasi:**
+  - **Stop synchronization** = pause yang aman.
+  - **Reset** = hapus koneksi, watermark, dan riwayat. Ini **bukan** pause.
+  - **Reset table** = minta snapshot ulang satu tabel.
+  - *Max Consecutive Failed Runs* (default 2) menghentikan sinkronisasi setelah gagal beruntun.
+  - Menghapus environment BC **tidak** menghapus data di Fabric.
+
+### Contoh query pertama di SQL analytics endpoint
+
+Nama tabel dan kolom hasil mirroring dibuat otomatis. Mulailah dengan **melihat struktur**, jangan menebak nama kolom:
+
+```sql
+-- 1) Tabel apa saja yang sudah termirror (schema default: BusinessCentral)
+SELECT TABLE_SCHEMA, TABLE_NAME
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_SCHEMA = 'BusinessCentral'
+ORDER BY TABLE_NAME;
+
+-- 2) Kolom sebenarnya pada satu tabel, termasuk kolom penanda company
+SELECT COLUMN_NAME, DATA_TYPE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'BusinessCentral' AND TABLE_NAME = 'customer'
+ORDER BY ORDINAL_POSITION;
+
+-- 3) Setelah nama kolom diketahui: jumlah customer per company
+--    Ganti <kolom_company> dengan nama kolom hasil langkah 2.
+SELECT <kolom_company> AS company, COUNT(*) AS jumlah_customer
+FROM BusinessCentral.customer
+GROUP BY <kolom_company>;
+```
+
+⚠️ Verifikasi: nama tabel `customer` dan nama kolom penanda company di atas adalah asumsi berdasarkan aturan penamaan di dokumentasi. Pastikan lewat langkah 1–2 di workspace kamu.
+
+## Langkah di BC
+
+1. **Cek prasyarat:** BC online sandbox versi 29.1+, workspace Fabric dengan capacity aktif atau trial di tenant yang sama, role minimal **Member** di workspace, dan izin admin untuk membuat service principal.
+2. **Siapkan Fabric:** buat workspace PoC dan item **Mirrored Database**.
+3. **Autentikasi:** buat service principal untuk *Dynamics 365 Business Central Fabric Export* (Cloud Shell, Azure CLI, Graph PowerShell, atau Graph Explorer). Catat **Object ID**.
+4. **BC:** install extension *Business Central Mirroring to Fabric*, beri permission set *MS Fabric Mirroring - Admin*, jalankan **Connect to Microsoft Fabric (Preview)**, lalu pilih 1 company dan sedikit tabel dulu (misalnya Customer, Vendor, Item, G/L Entry).
+5. **Start synchronization**, pantau **Fabric Synchronization Overview**, lalu query di SQL endpoint. Bandingkan jumlah record dengan BC.
+6. **Uji perilaku:** ubah satu record dan hapus satu record uji di BC, lalu ukur waktu sampai terlihat di Fabric. Catat juga field yang tidak ada (FlowField).
+7. **Bersihkan:** untuk mengakhiri PoC, **Stop** atau **Reset** di BC, lalu hapus mirrored database di Fabric secara manual. Data tidak terhapus otomatis.
+
+## Contoh praktik
+
+- **Kondisi awal** — Tim ingin dashboard penjualan lintas dua company demo tanpa membebani API BC setiap refresh.
+- **Langkah** — Mirror tabel customer, item, dan entri penjualan dari dua company ke satu mirrored database. Query jumlah per company di SQL endpoint, lalu buat report Power BI sederhana.
+- **Hasil yang diharapkan** — Satu tabel per entitas berisi data dua company yang dibedakan kolom company. Perubahan baru muncul setelah interval export. Saldo yang berasal dari FlowField harus dihitung ulang di model.
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Konsep Fabric">
+
+- **OneLake** = satu data lake, format **Delta Parquet**.
+- **Capacity** wajib aktif; **trial** 60 hari.
+- **SQL analytics endpoint** = T-SQL **read-only**.
+
+</CheatGroup>
+
+<CheatGroup label="BC Mirroring">
+
+- BC **online 29.1+**, **preview**, open mirroring, tenant sama.
+- **Connect to Fabric ≠ Start synchronization**.
+- Maks **1.000 tabel**, interval default **5 menit**.
+
+</CheatGroup>
+
+<CheatGroup label="Jebakan">
+
+- **FlowField & BLOB** tidak ikut; hitung ulang di model.
+- Tanpa filter record/field; snapshot awal = semua data.
+- **Reset ≠ pause**; data Fabric tidak terhapus otomatis.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Menganggap BC online bisa memakai Database Mirroring SQL biasa, mengira wizard selesai berarti sinkronisasi sudah jalan, membangun laporan saldo dari field yang ternyata FlowField, lupa memfilter per company karena tabel Fabric menggabungkan semua company, menekan **Reset** padahal maksudnya pause, mem-pause capacity lalu heran replikasi berhenti, dan lupa menghapus mirrored database setelah PoC selesai.
+:::
+
+## Latihan terkait
+
+[E7 — PoC mirroring BC → Fabric](/latihan/expert/e7-fabric-mirroring/) · [3B.1 Peta endpoint API](/03-expert/integrasi-api/01-peta-endpoint/) untuk jalur alternatif berbasis API.
+
+## Sumber resmi
+
+- [Data mirroring to Microsoft Fabric from Business Central](https://learn.microsoft.com/en-us/dynamics365/business-central/admin-fabric).
+- [Set up data mirroring](https://learn.microsoft.com/en-us/dynamics365/business-central/admin-set-up-fabric-mirroring) · [Manage synchronization](https://learn.microsoft.com/en-us/dynamics365/business-central/admin-manage-fabric-export) · [FAQ](https://learn.microsoft.com/en-us/dynamics365/business-central/fabric-faq).
+- [Extract data from Business Central](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-extract-data) — perbandingan mirroring, API, Data Factory, dataflow, bc2adls.
+- [Open mirroring in Microsoft Fabric](https://learn.microsoft.com/en-us/fabric/mirroring/open-mirroring) · [Lakehouse overview](https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview) · [Fabric trial](https://learn.microsoft.com/en-us/fabric/fundamentals/fabric-trial).
+
+Fakta diverifikasi ke dokumentasi resmi (sebagian berstatus *prerelease documentation*) pada 2026-12-11. Fitur ini preview dan bisa berubah. Langkah belum dieksekusi penulis di tenant.

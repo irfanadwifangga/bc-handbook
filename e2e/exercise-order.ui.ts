@@ -10,9 +10,9 @@ test('sidebar latihan mengikuti urutan tingkat dan nomor', async ({ page }) => {
   expect(links.filter(path => levels.includes(path))).toEqual(levels);
   expect(links.filter(path => /^\/latihan\/intermediate\/m\d+-/.test(path)).map(path =>
     Number(path.match(/\/m(\d+)-/)![1])
-  )).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  )).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   expect(links.indexOf('/latihan/intermediate/')).toBe(links.indexOf('/latihan/basic/b8-laporan/') + 1);
-  expect(links.indexOf('/latihan/expert/')).toBe(links.indexOf('/latihan/intermediate/m10-job-queue/') + 1);
+  expect(links.indexOf('/latihan/expert/')).toBe(links.indexOf('/latihan/intermediate/m12-power-automate/') + 1);
 });
 
 test('B8 menuju Intermediate dan dapat kembali', async ({ page }) => {
@@ -26,12 +26,12 @@ test('B8 menuju Intermediate dan dapat kembali', async ({ page }) => {
   await expect(page).toHaveURL(/\/latihan\/basic\/b8-laporan\/$/);
 });
 
-test('M10 menuju Expert dan dapat kembali', async ({ page }) => {
-  await page.goto('/latihan/intermediate/m10-job-queue/');
+test('M12 menuju Expert dan dapat kembali', async ({ page }) => {
+  await page.goto('/latihan/intermediate/m12-power-automate/');
   const next = page.locator('.pagination-links a[rel~="next"]');
   await expect(next).toHaveAttribute('href', '/latihan/expert/');
   await next.click();
   await expect(page).toHaveURL(/\/latihan\/expert\/$/);
   await page.locator('.pagination-links a[rel~="prev"]').click();
-  await expect(page).toHaveURL(/\/latihan\/intermediate\/m10-job-queue\/$/);
+  await expect(page).toHaveURL(/\/latihan\/intermediate\/m12-power-automate\/$/);
 });

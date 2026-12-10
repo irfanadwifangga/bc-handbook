@@ -1,0 +1,183 @@
+---
+title: "2.11b Power Automate dengan Business Central: trigger, action, dan batasan"
+bc_version_verified: "29.x"
+last_verified: "2026-12-11"
+level: Intermediate
+sidebar:
+  order: 11.5
+---
+
+import CheatBox from '../../../components/CheatBox.astro';
+import CheatGroup from '../../../components/CheatGroup.astro';
+
+## Tujuan belajar
+
+Membangun flow Power Automate yang membaca dan memberi notifikasi dari data BC dengan pola yang benar: memilih jenis flow, memakai trigger dan action connector Business Central, menangani error, dan mengenali batasan yang paling sering bikin flow "diam-diam tidak jalan". Halaman ini memperdalam [2.11 Power Platform](/02-intermediate/11-power-platform/).
+
+## Konsep singkat
+
+**Analogi SOP kantor.** Flow adalah SOP yang dijalankan robot. **Trigger** = bel yang memulai SOP ("ada customer baru", "tombol ditekan", "tiap jam 7 pagi"). **Action** = langkah yang dikerjakan ("ambil data customer", "kirim pesan ke Teams"). **Connector** = kartu akses robot ke tiap aplikasi. Connector Business Central bicara ke BC lewat REST API, jadi aturan API (permission, throttling, ukuran record) juga berlaku untuk flow.
+
+### Empat jenis cloud flow
+
+| Jenis | Dipicu oleh | Contoh di BC |
+| --- | --- | --- |
+| **Automated** | Event: record dibuat/diubah/dihapus, business event, atau permintaan approval. | Customer baru → kabari tim sales di Teams. |
+| **Instant** | User menekan tombol. Dengan trigger *For a selected record (V3)*, flow muncul di menu **Automate** pada halaman BC. | Dari Sales Invoice, kirim pengingat ke customer. |
+| **Scheduled** | Jadwal (*Recurrence*). | Tiap pagi, rangkum invoice yang sudah jatuh tempo. |
+| **Approval** | Automated flow khusus approval. | Alternatif dari approval workflow bawaan BC. Template approval yang dibuat di Power Automate juga muncul di daftar Workflows BC. |
+
+### Pola terpenting: trigger record hanya mengirim ID
+
+Trigger record seperti *When a record is created (V3)* **tidak** mengirim isi record. Yang dikirim hanya *Environment Name*, *Company Id*, dan **Row Id** (system ID record). Karena itu langkah kedua hampir selalu **Get record (V3)** memakai Row Id tersebut. Pemula sering mencari field "Name" di dynamic content trigger dan tidak menemukannya.
+
+```mermaid
+flowchart LR;
+  T["Trigger: When a record is created (V3)<br/>output: Row Id"] --> G["Get record (V3)<br/>table = customers, Row id = Row Id"];
+  G --> S["Scope: Try<br/>Get url (V3) → kirim pesan"];
+  S -->|"gagal / timeout"| C["Scope: Catch<br/>catat error + kabari owner"];
+```
+
+### Trigger dan action connector Business Central (V3)
+
+| Jenis | Nama | Catatan |
+| --- | --- | --- |
+| Trigger | *When a record is created / modified / deleted / changed (V3)* | Parameter: Environment, Company, API category, Table. Output: Row Id. |
+| Trigger | *When a business event occurs (V3)* | **Preview.** Contoh event di katalog: *Sales order released*, *Purchase order released*. Company boleh kosong (semua company). |
+| Trigger | *When a … approval is requested (V3)* | Tersedia untuk customer, vendor, item, dokumen sales/purchase, dan general journal. |
+| Trigger | *For a selected record (V3)* | Instant flow. Parameter opsional `Page or table`, misalnya `TABLE18` (Customer) atau `PAGE21,PAGE22`, membatasi di halaman mana flow muncul. |
+| Action | *Get record*, *Find records*, *Find one record* | *Find records* menerima `$filter`, `$orderby`, `$top`, `$skip`. Tanpa paging, default-nya mengambil 1000 record. |
+| Action | *Create / Update / Delete record* | Aksi tulis. Rancang supaya aman diulang (cek dulu sebelum membuat). |
+| Action | *Get url*, *Get adaptive card* | Link ke halaman BC dan kartu untuk Teams. |
+| Action | *Run action (V3)* | Menjalankan action OData yang diekspos API. |
+
+### Batasan yang sering bikin jebakan
+
+| Batasan | Dampak | Cara menyiasati |
+| --- | --- | --- |
+| Lebih dari **1.000 record** berubah dalam 30 detik (BC online) | BC mengirim notifikasi kumpulan (*collection*), dan connector tidak memprosesnya. **Flow tidak terpicu untuk record tersebut**, tanpa error di flow. | Jangan andalkan trigger record untuk import massal atau batch job. Pakai scheduled flow yang mencari perubahan berdasarkan `lastModifiedDateTime`. |
+| Throttling **300 panggilan per 60 detik** per koneksi | Flow dengan loop besar kena pembatasan dan melambat atau gagal. | Ambil data sekaligus dengan *Find records* + `$filter`, jangan *Get record* di dalam loop besar. |
+| Ukuran record **di bawah 8 MB** | Error *"The response from the Business Central service is too large"*. | API standar Microsoft aman. API custom atau partner perlu dicek. |
+| Connector **tidak mendukung** service principal / S2S / managed identity | Flow berjalan atas nama user pemilik koneksi. Kalau user itu keluar atau kehilangan permission, flow ikut gagal. | Pakai akun layanan yang dikelola. Untuk skenario S2S, Microsoft mengarahkan ke connector OData. |
+| Filter OData **case sensitive** | Filter `displayName eq 'contoso'` tidak menemukan `Contoso`. | Samakan huruf persis, atau filter berdasarkan kode/nomor. |
+| Akses Power Automate bisa **dibatasi admin** | Menu Automate tidak muncul atau terbatas. | Cek ke admin (*Set Up Power Automate Integration*). |
+| Lisensi | Dokumentasi pengguna BC menyebut lisensi BC memberi hak memakai Power Automate untuk data BC. Di sisi lain, artikel automated flow mencantumkan lisensi premium sebagai prasyarat, dan connector BC tergolong *Premium*. | ⚠️ Verifikasi: pastikan jenis lisensi yang berlaku dengan admin tenant sebelum mendesain flow produksi. |
+
+### Error handling: Run after, Scope, Retry
+
+Secara default, flow berhenti di action pertama yang gagal dan statusnya *Failed* di run history. Tidak ada yang otomatis memberi tahu siapa pun. Tiga alat dasarnya:
+
+- **Configure run after**: atur action berikutnya agar tetap jalan saat action sebelumnya *has failed*, *is skipped*, atau *has timed out*, bukan hanya *is successful*.
+- **Scope Try / Catch**: kelompokkan langkah utama di scope `Try`, lalu buat scope `Catch` yang `run after` `Try` gagal atau timeout. Di dalam `Catch`, fungsi `result('Try')` berisi status setiap action di `Try`, sehingga action mana yang gagal bisa difilter.
+- **Retry policy**: untuk gangguan sementara (timeout, 429). Pilih *exponential* supaya jeda makin panjang. Jangan beri retry agresif pada action tulis yang tidak idempoten.
+
+Kerangka definisi flow (*Peek code*) untuk pola Try/Catch:
+
+```json
+{
+  "Try": {
+    "type": "Scope",
+    "actions": {
+      "Get_record_(V3)": { "type": "OpenApiConnection", "inputs": { "...": "parameter connector BC" } },
+      "Post_message_in_a_chat_or_channel": { "runAfter": { "Get_record_(V3)": ["Succeeded"] } }
+    },
+    "runAfter": {}
+  },
+  "Catch": {
+    "type": "Scope",
+    "actions": {
+      "Filter_failed_actions": {
+        "type": "Query",
+        "inputs": {
+          "from": "@result('Try')",
+          "where": "@equals(item()?['status'], 'Failed')"
+        }
+      }
+    },
+    "runAfter": { "Try": ["Failed", "TimedOut"] }
+  }
+}
+```
+
+Ekspresi yang sering dipakai:
+
+```text
+// tanggal hari ini (UTC) untuk filter OData bertipe date
+formatDateTime(utcNow(), 'yyyy-MM-dd')
+
+// Filter Query di Find records (V3), tabel salesInvoices
+status eq 'Open' and dueDate lt @{formatDateTime(utcNow(), 'yyyy-MM-dd')}
+
+// nama dan ID run untuk pesan error
+workflow()?['tags']?['flowDisplayName']
+workflow()?['run']?['name']
+```
+
+`utcNow()` memakai UTC. Untuk WIB (UTC+7), konversikan dulu dengan `convertFromUtc(utcNow(), 'SE Asia Standard Time', 'yyyy-MM-dd')` sebelum dipakai sebagai batas tanggal.
+
+## Langkah di BC
+
+1. **Siapkan** environment sandbox, company latihan, dan akun yang permission-nya cukup untuk membaca data yang dipakai. Catat siapa pemilik koneksi flow.
+2. **Instant flow:** buka daftar **Sales Invoices** → **Automate** → **Power Automate** → **Create action based on a flow** → *Create from blank*. Trigger *For a selected record (V3)* otomatis terpasang. Isi `Page or table` = `TABLE36` (Sales Header), lalu tambah *Get record (V3)* dan *Get url (V3)*. Kirim pesan ke dirimu sendiri dulu, bukan ke customer.
+3. **Automated flow:** trigger *When a record is created (V3)* (API category `v2.0`, table `customers`) → *Get record (V3)* → *Get adaptive card (V3)* → kirim ke chat Teams uji. Bungkus langkah setelah trigger dengan scope Try/Catch.
+4. **Scheduled flow:** *Recurrence* harian → *Find records (V3)* tabel `salesInvoices` dengan filter invoice jatuh tempo → *Create HTML table* → kirim email ke dirimu sendiri. Batasi `$top` dan tampilkan jumlah total di pesan.
+5. **Uji kegagalan:** matikan sementara satu permission atau isi Row id yang salah, pastikan cabang `Catch` jalan dan pesannya menyebut action yang gagal. Cek **run history** dan **Flow checker**.
+6. **Serah terima:** tulis owner, tujuan, trigger, penerima, dan cara mematikan flow di deskripsinya. Flow tanpa owner adalah sumber masalah berikutnya.
+
+## Contoh praktik
+
+- **Kondisi awal** — Tim ingin tahu setiap ada customer baru di company latihan, tanpa membuka BC.
+- **Langkah** — Automated flow *When a record is created (V3)* → *Get record (V3)* → *Get adaptive card (V3)* → posting ke chat Teams uji, dibungkus Try/Catch. Buat satu customer uji, lalu buat import 3 customer lewat Edit in Excel.
+- **Hasil yang diharapkan** — Satu kartu per customer muncul di chat. Run history menampilkan 4 run sukses. Kalau koneksi Teams diputus, run berikutnya masuk cabang `Catch` dan mengirim notifikasi error.
+
+## Cheat box
+
+<CheatBox>
+
+<CheatGroup label="Pola dasar">
+
+- Trigger record → hanya **Row Id** → **Get record (V3)**.
+- Instant flow per halaman: **For a selected record (V3)** + `TABLE..`/`PAGE..`.
+- Banyak data → **Find records** + `$filter`, bukan loop **Get record**.
+
+</CheatGroup>
+
+<CheatGroup label="Batasan">
+
+- **>1.000 record / 30 detik** → flow tidak terpicu.
+- **300 panggilan / 60 detik** per koneksi; record **< 8 MB**.
+- Tanpa **S2S**; filter OData **case sensitive**; cek **lisensi**.
+
+</CheatGroup>
+
+<CheatGroup label="Andal dipakai">
+
+- Scope **Try/Catch** + **Configure run after**.
+- **Retry exponential** hanya untuk aksi yang aman diulang.
+- Catat **owner** koneksi dan cara mematikan flow.
+
+</CheatGroup>
+
+</CheatBox>
+
+## Kesalahan umum
+
+:::danger[Kesalahan umum]
+Mencari field record di output trigger (padahal hanya Row Id), memakai trigger record untuk import massal lalu heran flow tidak jalan, membuat koneksi atas nama akun pribadi untuk flow tim, menaruh *Get record* di dalam loop ribuan baris, mengirim email ke customer asli saat uji coba, dan membiarkan flow gagal tanpa cabang error sehingga tidak ada yang tahu.
+:::
+
+## Latihan terkait
+
+[M12 — Tiga flow Power Automate dengan error handling](/latihan/intermediate/m12-power-automate/) · [Cheatsheet #25 — Power Automate × BC](/cheatsheets/25-power-automate/) · [2.4 Approval dan Workflow](/02-intermediate/04-approval-workflow/).
+
+## Sumber resmi
+
+- [Power Automate integration overview](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/powerplatform/power-automate-overview).
+- [Create automated flows](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/powerplatform/automate-workflows) · [Create instant flows](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/powerplatform/instant-flows).
+- [Dynamics 365 Business Central connector reference](https://learn.microsoft.com/en-us/connectors/dynamicssmbsaas/) — daftar trigger/action, throttling, batas 8 MB.
+- [Troubleshoot Business Central Power Automate workflows](https://learn.microsoft.com/en-us/dynamics365/business-central/across-flow-troubleshoot).
+- [Business events on Business Central (preview)](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/business-events-overview).
+- [Use robust error handling](https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/error-handling) · [Use scopes](https://learn.microsoft.com/en-us/power-automate/scopes).
+- [salesInvoice resource type (API v2.0)](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/api-reference/v2.0/resources/dynamics_salesinvoice).
+
+Fakta connector dan batasan diverifikasi ke dokumentasi resmi pada 2026-12-11. Flow contoh belum dijalankan penulis di tenant BC. Nama action di JSON *Peek code* bisa berbeda dari flow kamu.

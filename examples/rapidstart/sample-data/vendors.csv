@@ -1,0 +1,4 @@
+No.;Name;Address;Phone No.;E-Mail;Country/Region Code;Vendor Posting Group;Gen. Bus. Posting Group;Payment Terms Code;AREA;RELASI
+V-DEMO-001;PT Pemasok Demo;Jl. Industri No. 1;0721-100001;sales@pemasok-demo.example;ID;DOMESTIK;DOMESTIK;30D;JAWA;NONAFILIASI
+V-DEMO-002;Kantor Layanan Pabean Demo;Jl. Pelabuhan No. 2;0721-100002;layanan@pabean-demo.example;ID;DOMESTIK;DOMESTIK;14D;;NONAFILIASI
+V-DEMO-003;PT Afiliasi Demo;Jl. Industri No. 3;0721-100003;"sales@afiliasi-demo.example; finance@afiliasi-demo.example";ID;DOMESTIK;DOMESTIK;30D;JAWA;AFILIASI
